@@ -42,6 +42,29 @@ ui.PresentPage("Battle");               // 隐藏 Home、Inventory 及 Home 所�
 `hideCurrentPage: false` 会保留前页及其附属窗口；显式退出该页时仍会清理。
 返回旧页不会自动重新打开此前已关闭的窗口。
 
+下图只展开示例用到的 `Window`、`Page` 和 `Root` 三层，每列从前向后排列。
+
+```mermaid
+flowchart LR
+    subgraph Before["切页前"]
+        direction TB
+        BeforeWindow["Window 层<br/>Inventory 属于 Home<br/>DownloadStatus 为全局窗口"]
+        BeforePage["Page 层<br/>Home 显示"]
+        BeforeRoot["Root 层"]
+        BeforeWindow ~~~ BeforePage
+        BeforePage ~~~ BeforeRoot
+    end
+    subgraph After["切页后"]
+        direction TB
+        AfterWindow["Window 层<br/>Inventory 已关闭<br/>DownloadStatus 仍显示"]
+        AfterPage["Page 层<br/>Battle 显示，Home 隐藏"]
+        AfterRoot["Root 层"]
+        AfterWindow ~~~ AfterPage
+        AfterPage ~~~ AfterRoot
+    end
+    Before -->|"PresentPage(Battle)"| After
+```
+
 - 重复打开当前页：不压栈、不重复显示或隐藏，仍调用本次 `onShow`。
 - 打开栈中已有页：回退到该页，退出并清理其上方页面，不产生同一实例的重复栈项。
 - 打开新页：压栈，并按 `hideCurrentPage` 决定是否隐藏旧页。
