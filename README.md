@@ -25,10 +25,13 @@ git clone https://github.com/gonglei007/GGFramework-GGUI.git
 # 在 Unity Hub 中打开 GGFramework-GGUI/GGUI
 ```
 
-1. 用 Unity **6000.3.13f1** 打开 `GGUI` 工程。GitHub 默认维护分支为 **master**。
-2. 从[集成 Demo 的 UI 页](https://github.com/gonglei007/GGFramework-Demo/blob/main/documents/showcase-guide.md)体验页面入栈 / 返回、窗口归属与关闭，再查看本模块 [Demo.unity](GGUI/Assets/Demo/Demo.unity) 和[演示脚本](GGUI/Assets/Demo/Scripts/Demo.cs)。
-3. 接入时按[快速接入指南](documents/quickstart.md)准备框架、Dependency、NGUI 和资源依赖，建立 Tag 为 `UIRoot` 的根对象。
-4. 本模块旧示例依赖 Game / 通用 UI 资源。先初始化资源、加载框架 UI 并调用 `CreateFrameworkUIs`，再使用页面、窗口或对话框；完整顺序与资源准备见接入指南。
+用 Unity **6000.3.13f1** 打开 `GGUI` 工程，默认维护分支为 **master**。按宿主已有的 UI 和资源体系选择：
+
+| 接入方式 | 适用场景 | 第一步与预期结果 |
+| --- | --- | --- |
+| NGUI + `UISystem` | 已有 NGUI、资源加载和页面栈 | 按[接入指南](documents/quickstart.md)准备 `UIRoot` 与框架 UI，播放 [NGUI 场景](GGUI/Assets/Demo/Demo.unity)观察页面与窗口。 |
+| UGUI + `UISystem` | 使用 Canvas，希望由 `UISystem` 管理页面栈和分层 | 播放 [UGUI 场景](GGUI/Assets/Demo/UguiDemo.unity)，从首页打开窗口再切页，观察窗口随首页关闭。[接入步骤](docs/ui-layer-management.md#ugui-体验与接入) |
+| Hosted `UIHost` | Canvas、层级与窗口实例由项目创建，希望托管窗口替换、释放和焦点 | 按[托管预览包说明](Packaging/README-hosted.md)导出本地包并注册已有层，打开窗口，再关闭租约，观察窗口实例被释放。 |
 
 ## 简介
 
