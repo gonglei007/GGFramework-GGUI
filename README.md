@@ -27,6 +27,15 @@ git clone https://github.com/gonglei007/GGFramework-GGUI.git
 
 用 Unity **6000.3.13f1** 打开 `GGUI` 工程，默认维护分支为 **master**。按宿主已有的 UI 和资源体系选择：
 
+```mermaid
+flowchart TD
+    Backend{"项目使用哪套 UI？"}
+    Backend -->|NGUI| Ngui["NGUI + UISystem"]
+    Backend -->|UGUI| Owner{"谁管理页面栈和分层？"}
+    Owner -->|由 UISystem 管理| Ugui["UGUI + UISystem"]
+    Owner -->|由宿主管理| Hosted["Hosted UIHost：托管窗口实例"]
+```
+
 | 接入方式 | 适用场景 | 第一步与预期结果 |
 | --- | --- | --- |
 | NGUI + `UISystem` | 已有 NGUI、资源加载和页面栈 | 按[接入指南](documents/quickstart.md)准备 `UIRoot` 与框架 UI，播放 [NGUI 场景](GGUI/Assets/Demo/Demo.unity)观察页面与窗口。 |
