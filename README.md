@@ -12,7 +12,7 @@ Unity 游戏客户端 UI 框架，提供可插拔控件接口、分层管理、�
 
 ## 模块关系
 
-本工程通过 UPM 固定使用 **Core v0.1.1**，`Dependency` 中包含资源实现副本；UI 控件经 `Abstraction` 与后端解耦。NGUI 为现有实现，UGUI 目录是待补全的占位骨架。Demo 的旧 UI 集成副本用于体验页面流程，当前接口层以本仓库为准。
+本工程通过 UPM 固定使用 **Core v0.1.1**，`Dependency` 中包含资源实现副本；UI 控件经 `Abstraction` 与后端解耦。NGUI 为现有实现，UGUI 目录现提供控件、焦点及实例托管能力，旧 UISystem 的资源组合仍需独立适配。Demo 的旧 UI 集成副本用于体验页面流程，当前接口层以本仓库为准。
 
 完整依赖图、工程锁定版本和源码副本边界由[架构文档中心](https://github.com/gonglei007/GGFramework-Docs#模块关系)统一维护。
 
@@ -32,7 +32,7 @@ git clone https://github.com/gonglei007/GGFramework-GGUI.git
 
 ## 简介
 
-GGUI 是一个面向游戏客户端的 UI 框架。它把控件能力抽象为 **UI 接口层**（`Abstraction/`：`IUIImplementation` / `IUIButton` / `IUIText` / `IUITweener` / `IUIProgressBar` / `IUILayoutGroup`），底层实现可插拔——当前**默认提供 NGUI 实现**（`Implementation/NGUI/`），并预置 **UGUI 占位实现**（`Implementation/UGUI/`，骨架待补全）。它提供分层的 UI 管理、栈式页面导航、通用窗口/对话框/加载组件，以及丰富的控件扩展库，帮助团队快速、稳定地搭建游戏界面层，并可与 GGResource（资源）、GGNetwork（网络）等 GG 框架模块组合使用。
+GGUI 是一个面向游戏客户端的 UI 框架。它把控件能力抽象为 **UI 接口层**（`Abstraction/`：`IUIImplementation` / `IUIButton` / `IUIText` / `IUITweener` / `IUIProgressBar` / `IUILayoutGroup`），底层实现可插拔——当前**默认提供 NGUI 实现**（`Implementation/NGUI/`），并预置 **UGUI/TMP 实现**（`Implementation/UGUI/`），并以 `Hosting/UIHost` 托管已有层级中的窗口。它提供分层的 UI 管理、栈式页面导航、通用窗口/对话框/加载组件，以及丰富的控件扩展库，帮助团队快速、稳定地搭建游戏界面层，并可与 GGResource（资源）、GGNetwork（网络）等 GG 框架模块组合使用。
 
 ### 架构示意
 
@@ -47,17 +47,17 @@ flowchart TB
         L6[FX / Message 层]
     end
     UISystem[UISystem 单例<br/>分层管理 + 页面栈 + 生命周期] --> UIRoot
-    UISystem --> Impl[IUIImplementation<br/>UI 实现层 · NGUI 默认 / UGUI 占位]
+    UISystem --> Impl[IUIImplementation<br/>UI 实现层 · NGUI 默认 / UGUI 托管]
     UISystem --> Text[TextAdaptor<br/>本地化适配]
     UIBase[UIBase 基类<br/>OnLoad/OnPreShow/OnShowed/OnPreHide] --> UISystem
     UIPage & UIWindow & UIDialog & UILoading & UIWaiting --> UIBase
 ```
 
-> **8 层 UI**：Page / Window / UIFX / Loading / Dialog / Message / Waiting，每层有独立排序深度；`UIBase` 统一生命周期，`ResourceSystem` 异步加载页面 Prefab。
+> **8 层 UI**：Root / Page / Window / UIFX / Loading / Dialog / Message / Waiting，按此顺序从后向前显示；`UIBase` 统一生命周期，`ResourceSystem` 异步加载页面 Prefab。NGUI 会统一排序各层的实际 Panel，页面切换会清理页面所属的窗口和对话框。详见 [Layer 管理与导航规则](docs/ui-layer-management.md)。
 
 ### UI 接口层类图
 
-核心层只依赖 `Abstraction/` 的 6 个引擎无关接口；`UISystem` 持有一个 `IUIImplementation`（默认 `NGUIImplementation`，可注入 `UGUIImplementation`），由它创建/查找各类控件抽象；`UIBase` 及其派生类通过实现层拿到 `IUITweener` 播放显隐动画。切换 UI 后端时业务侧无需改动。
+`UISystem` 通过 `IUIImplementation` 创建层级和查找控件，`UIBase` 通过 `IUITweener` 播放显隐动画。页面和窗口 API 可在两套后端中复用，场景根节点、控件预制体和动画资源需为所选后端配置。
 
 ```mermaid
 classDiagram
@@ -142,7 +142,7 @@ classDiagram
     IUIProgressBar <|.. NGUIProgressBar
     IUILayoutGroup <|.. NGUIGrid
 
-    IUIImplementation <|.. UGUIImplementation : 占位实现
+    IUIImplementation <|.. UGUIImplementation : UGUI/TMP 实现
     IUIButton <|.. UGUIButton
     IUIText <|.. UGUIText
     IUITweener <|.. UGUITweener
@@ -221,8 +221,8 @@ classDiagram
 | `UISystem` | 核心总控（单例）：分层管理、页面栈、窗口/对话框/加载/等待管理 |
 | `UIBase` | 所有 UI 基类，提供生命周期钩子与显隐动画流程 |
 | `UIPage` / `UIWindow` / `UIDialog` / `UILoading` / `UIWaiting` | 开箱即用的派生 UI 类型 |
-| `IUIImplementation`（`Abstraction/`） | UI 底层实现抽象接口；`NGUIImplementation`（默认）/ `UGUIImplementation`（占位）分别实现 |
-| `IUIButton` / `IUIText` / `IUITweener` / `IUIProgressBar` / `IUILayoutGroup`（`Abstraction/`） | 引擎无关控件抽象；各有 `NGUI*`（默认）与 `UGUI*`（占位）两套实现 |
+| `IUIImplementation`（`Abstraction/`） | UI 后端接口，由 `NGUIImplementation`（默认）和 `UGUIImplementation` 实现 |
+| `IUIButton` / `IUIText` / `IUITweener` / `IUIProgressBar` / `IUILayoutGroup`（`Abstraction/`） | 引擎无关控件接口，提供 NGUI 和 UGUI 两套实现 |
 
 ## 文档
 
@@ -238,7 +238,6 @@ classDiagram
 ## TODO-List
 
 * 更完整的 Demo 演示
-* 补全 UGUI 占位实现（`Implementation/UGUI/`），使 UI 接口层可脱离 NGUI 运行
 
 ## 更多资料
 
@@ -250,3 +249,9 @@ classDiagram
 本仓契约：[ci/unity-regression.json](ci/unity-regression.json)。现有 EditMode 至少 11 项；不将资源模型测试外推为完整 NGUI/UGUI 或页面栈集成验收。
 
 共享执行器按 [Demo `6fba3a3`](https://github.com/gonglei007/GGFramework-Demo/tree/6fba3a32aae1951df8dd034dd15f36a36ab25895/tools/ci) 固定复用，保持本模块运行时依赖不变。[本地命令、一次性 Windows runner、触发规则、artifact 与边界](https://github.com/gonglei007/GGFramework-Demo/blob/6fba3a32aae1951df8dd034dd15f36a36ab25895/tools/ci/README.md)统一维护。分支 push 会排队真实 Unity job，PR 托管契约检查不能代替 Unity；没有 runner 时不会计为 Unity 通过。每轮结束后注销 runner，不安装服务、不上传 Unity 授权。
+
+## Hosted UGUI 本地候选
+
+在 Unity 打开 [UGUI Demo](GGUI/Assets/Demo/UguiDemo.unity) 并进入 Play Mode，体验页面、窗口、模态对话框、加载进度和等待遮罩。接入步骤见 [Layer 管理与导航规则](docs/ui-layer-management.md#ugui-体验与接入)。
+
+[托管包说明](Packaging/README-hosted.md)描述窗口租约、当前实例、关闭与重入、焦点、控件适配及明确未导出的旧接口。`Packaging/export-hosted.mjs <新输出目录>` 从规范源码导出固定 tarball 和逐文件来源清单，不复制另一份维护正文。当前预览未发布；本机测试边界由消费项目的构建与验收记录说明，不能仅依据 README 宣称完整 GGUI 或全部平台通过。

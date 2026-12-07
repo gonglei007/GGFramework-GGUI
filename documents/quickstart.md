@@ -1,6 +1,6 @@
 # GGUI 快速接入指南（Quick Start）
 
-> GGUI 是一个游戏客户端 UI 框架，命名空间 `GGFramework.GGUI`；控件能力抽象为 UI 接口层（`Abstraction/`），**默认由 NGUI 实现**（`Implementation/NGUI/`），另含 UGUI 占位实现（`Implementation/UGUI/`）。
+> GGUI 是一个游戏客户端 UI 框架，命名空间为 `GGFramework.GGUI`，默认使用 NGUI。UGUI 开发者可从 [UGUI Demo 与接入说明](../docs/ui-layer-management.md#ugui-体验与接入) 开始。
 > 本文档带领你从零开始，把 GGUI 接入自己的 Unity 工程，并跑起第一个页面 / 窗口 / 对话框。
 > 引擎版本：Unity 6000.3.13f1。
 
@@ -34,7 +34,7 @@
         ├── Components/ · FX/ · Bridge/
         ├── Abstraction/           ← UI 接口层（IUIImplementation / IUIButton / IUIText / IUITweener / IUIProgressBar / IUILayoutGroup）
         ├── Implementation/NGUI/   ← 默认底层实现（NGUI）
-        └── Implementation/UGUI/   ← UGUI 占位实现（骨架，待补全）
+        └── Implementation/UGUI/   ← UGUI/TMP 后端
 ```
 
 > GGUI 框架自身（`GGUI/Assets/Scripts/GGUI/`）依赖一套 `Dependency` 基础库

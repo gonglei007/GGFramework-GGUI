@@ -45,7 +45,7 @@ namespace GGFramework.GGUI
         public override void OnLoad()
         {
             // 通过实现层包装控件，核心层不再直接依赖 NGUI 类型。
-            IUIImplementation impl = UISystem.Instance.Implementation;
+            IUIImplementation impl = ResolveImplementation();
             labelInfoText = impl.WrapText(labelInfo);
             labelTipsText = impl.WrapText(labelTips);
             loadingBar = impl.WrapProgressBar(pbLoading);

@@ -39,12 +39,27 @@ namespace GGFramework.GGUI
         private string initNoButtonText = "No";
 
         public Action<Option> onCallback = null;
+        private GGFramework.GGUI.UGUI.ModalFocusScope modalFocus;
+        private bool controlsBound;
         //public IFunction onCallback = null;
 
         protected override void Awake()
         {
             base.Awake();
-            IUIImplementation impl = UISystem.Instance.Implementation;
+            BindControlsOnce();
+        }
+
+        private void BindControlsOnce()
+        {
+            if (controlsBound) return;
+            IUIImplementation impl = ResolveImplementation();
+            controlsBound = true;
+            if (impl is GGFramework.GGUI.UGUI.UGUIImplementation)
+            {
+                modalFocus = GetComponent<GGFramework.GGUI.UGUI.ModalFocusScope>();
+                if (!modalFocus) modalFocus = gameObject.AddComponent<GGFramework.GGUI.UGUI.ModalFocusScope>();
+                modalFocus.escape = () => Complete(Option.Cancel);
+            }
             titleLabel = impl.FindText(this.gameObject, "Content/ContainerTitle/Label");
             cancelButton = impl.FindButton(this.gameObject, "Content/ContainerTitle/ButtonCancel");
             messageLabel = impl.FindText(this.gameObject, "Content/ContainerContent/Label");
@@ -103,6 +118,8 @@ namespace GGFramework.GGUI
          */
         public void Show(string title, string message, int options = (int)Option.None, Action<Option> onCallback = null)
         {
+            // Inactive prefabs are bound before Awake. Populate their controls before first display.
+            BindControlsOnce();
             this.options = options;
             this.onCallback = onCallback;
             //this.onLuaCallback = null;
@@ -154,15 +171,15 @@ namespace GGFramework.GGUI
                 option = Option.Cancel;
             }
 
-            if (this.onCallback != null)
-            {
-                this.onCallback(option);
-            }
-            //if (this.onLuaCallback != null)
-            //{
-            //    this.onLuaCallback.Call(option);
-            //}
-            this.Hide();
+            Complete(option);
+        }
+
+        private void Complete(Option option)
+        {
+            var callback = onCallback;
+            onCallback = null;
+            Hide();
+            callback?.Invoke(option);
         }
 
         bool IsOptionOn(Option option)

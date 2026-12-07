@@ -1,0 +1,160 @@
+using System.Collections;
+using System.Reflection;
+using NUnit.Framework;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+
+namespace GGUI.Tests.EditMode
+{
+    public class UguiDemoTests
+    {
+        const string DemoScene = "Assets/Demo/UguiDemo.unity";
+        private Scene demo;
+        private Scene previous;
+
+        [UnityTest]
+        public IEnumerator DemoSceneRunsTheFrameworkFlowInPlayMode()
+        {
+            Assert.That(GameObject.FindWithTag("UIRoot"), Is.Null, "Run this test in an empty scene.");
+            Assert.That(SceneManager.GetSceneByPath(DemoScene).isLoaded, Is.False, "Close the Demo scene before running this test.");
+            previous = SceneManager.GetActiveScene();
+            demo = EditorSceneManager.OpenScene(DemoScene, OpenSceneMode.Additive);
+            SceneManager.SetActiveScene(demo);
+            yield return new EnterPlayMode();
+            yield return null;
+
+            var root = GameObject.FindWithTag("UIRoot").transform;
+            var page = root.Find("Page");
+            var home = page.Find("Home(Clone)");
+            var details = page.Find("Details(Clone)");
+            var window = root.Find("Window/Inventory(Clone)");
+            var dialog = root.Find("Dialog/UIDialog(Clone)");
+            var loading = root.Find("Loading/UILoading(Clone)");
+            var waiting = root.Find("Waiting/UIWaiting(Clone)");
+            Assert.That(root.GetComponent<Canvas>(), Is.Not.Null);
+            Assert.That(home.gameObject.activeInHierarchy, Is.True);
+            Assert.That(window.GetComponent<RectTransform>().anchorMin.x, Is.EqualTo(.57f).Within(.001f));
+
+            // Give a Page child a sorting override higher than any framework layer.
+            var nested = new GameObject("Page override", typeof(RectTransform), typeof(Canvas)).GetComponent<Canvas>();
+            nested.transform.SetParent(home, false);
+            nested.overrideSorting = true;
+            nested.sortingOrder = 30000;
+            var systemType = home.GetComponent("UIPage").GetType().Assembly.GetType("GGFramework.GGUI.UISystem");
+            var system = Object.FindFirstObjectByType(systemType);
+            var pageLayer = System.Enum.Parse(systemType.GetNestedType("UILayer"), "Page");
+            systemType.GetMethod("RefreshLayerOrder").Invoke(system, new[] { pageLayer });
+            Assert.That(nested.sortingOrder, Is.LessThan(dialog.GetComponentInParent<Canvas>().sortingOrder));
+
+            Press(home, "Open local window");
+            Assert.That(window.gameObject.activeInHierarchy, Is.True);
+            Press(home, "Open dialog");
+            Assert.That(dialog.gameObject.activeInHierarchy, Is.True);
+            var scope = dialog.GetComponent("ModalFocusScope");
+            Assert.That(scope, Is.Not.Null);
+            Assert.That((bool)scope.GetType().GetMethod("Handle", BindingFlags.Public | BindingFlags.Static)
+                .Invoke(null, new object[] { KeyCode.Escape, false }), Is.True);
+            Assert.That(dialog.gameObject.activeInHierarchy, Is.False);
+            Assert.That(home.Find("Status").GetComponent<Text>().text, Does.EndWith("Cancel"));
+
+            Press(home, "Open dialog");
+            Press(dialog, "Content/ContainerButtons/ButtonYes");
+            Assert.That(home.Find("Status").GetComponent<Text>().text, Does.EndWith("Yes"));
+            Press(home, "Open dialog");
+            systemType.GetMethod("PresentPage").Invoke(system, new object[] { "Details", true, null });
+            Assert.That(home.gameObject.activeInHierarchy, Is.False);
+            Assert.That(window.gameObject.activeInHierarchy, Is.False);
+            Assert.That(dialog.gameObject.activeInHierarchy, Is.False);
+            Assert.That(details.gameObject.activeInHierarchy, Is.True);
+            Press(details, "Back to home");
+            Assert.That(home.gameObject.activeInHierarchy, Is.True);
+
+            Press(home, "Show loading");
+            Assert.That(loading.gameObject.activeInHierarchy, Is.True);
+            yield return new WaitForSecondsRealtime(.25f);
+            Assert.That(loading.GetComponentInChildren<Slider>().normalizedValue, Is.GreaterThan(0));
+            yield return new WaitForSecondsRealtime(1.5f);
+            Assert.That(loading.gameObject.activeInHierarchy, Is.False);
+
+            Press(home, "Show waiting");
+            Assert.That(waiting.gameObject.activeInHierarchy, Is.True);
+            yield return new WaitForSecondsRealtime(.3f);
+            Assert.That(waiting.Find("Status").gameObject.activeInHierarchy, Is.True);
+            yield return new WaitForSecondsRealtime(1.1f);
+            Assert.That(waiting.gameObject.activeInHierarchy, Is.False);
+            yield return new ExitPlayMode();
+        }
+
+        [UnityTearDown]
+        public IEnumerator RestoreScene()
+        {
+            if (Application.isPlaying) yield return new ExitPlayMode();
+            if (demo.IsValid())
+            {
+                demo = SceneManager.GetSceneByPath(DemoScene);
+                if (demo.IsValid() && demo.isLoaded) EditorSceneManager.CloseScene(demo, true);
+            }
+            if (previous.IsValid() && previous.isLoaded) SceneManager.SetActiveScene(previous);
+        }
+
+        private static void Press(Transform owner, string path) =>
+            owner.Find(path).GetComponent<Button>().onClick.Invoke();
+
+        [Test]
+        public void NamedAnimationTemplateIsCopiedToTheTarget()
+        {
+            var backend = System.Activator.CreateInstance(RuntimeType("UGUIImplementation"));
+            var root = new GameObject("Canvas", typeof(RectTransform), typeof(Canvas));
+            var template = new GameObject("Animation template", typeof(Animation));
+            var target = new GameObject("Animation target");
+            var events = new GameObject("EventSystem", typeof(UnityEngine.EventSystems.EventSystem));
+            var clip = new AnimationClip { legacy = true };
+            clip.SetCurve("", typeof(Transform), "localPosition.x", AnimationCurve.Linear(0, 0, .5f, 20));
+            try
+            {
+                template.GetComponent<Animation>().AddClip(clip, "Enter");
+                backend.GetType().GetMethod("Init").Invoke(backend, new object[] { root, template });
+                backend.GetType().GetMethod("CreateTweener").Invoke(backend, new object[] { target, "Enter" });
+                var copied = target.GetComponent<Animation>().GetClip("Enter");
+                Assert.That(copied, Is.Not.Null);
+                Assert.That(copied.length, Is.EqualTo(.5f).Within(.01f));
+                Assert.That(target.GetComponent<Animation>().playAutomatically, Is.False);
+            }
+            finally
+            {
+                ((System.IDisposable)backend).Dispose();
+                Object.DestroyImmediate(target);
+                Object.DestroyImmediate(template);
+                Object.DestroyImmediate(root);
+                Object.DestroyImmediate(events);
+                Object.DestroyImmediate(clip);
+            }
+        }
+
+        [Test]
+        public void SingleDialogButtonCentersWithoutLosingItsWidth()
+        {
+            var root = new GameObject("Grid", typeof(RectTransform), typeof(GridLayoutGroup));
+            try
+            {
+                var grid = root.GetComponent<GridLayoutGroup>();
+                grid.childAlignment = TextAnchor.MiddleLeft;
+                grid.cellSize = new Vector2(120, 42);
+                var layout = System.Activator.CreateInstance(RuntimeType("UGUILayoutGroup"), new object[] { root });
+                var width = layout.GetType().GetProperty("cellWidth");
+                width.SetValue(layout, 0f);
+                Assert.That(grid.childAlignment, Is.EqualTo(TextAnchor.MiddleCenter));
+                Assert.That(grid.cellSize.x, Is.EqualTo(120));
+                width.SetValue(layout, 120f);
+                Assert.That(grid.childAlignment, Is.EqualTo(TextAnchor.MiddleLeft));
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+
+        private static System.Type RuntimeType(string name) =>
+            System.Type.GetType("GGFramework.GGUI.UGUI." + name + ", Assembly-CSharp", true);
+    }
+}

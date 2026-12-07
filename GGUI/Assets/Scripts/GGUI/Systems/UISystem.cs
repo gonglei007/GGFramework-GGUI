@@ -56,6 +56,8 @@ namespace GGFramework.GGUI
         private Dictionary<UILayer, Dictionary<string, UIBase>> mUITable = new Dictionary<UILayer, Dictionary<string, UIBase>>((int)UILayer.Count); // 存储所有的UI对象。
 
         private UIBase mRoot = null;// new UIBase();        // UI的根
+        private GameObject layerRoot;
+        private GameObject inactiveStaging;
                                     //private Dictionary<string, UIPage> mPages = new Dictionary<string, UIPage>(10);         // 记录系统中的所有Page
         private Stack<UIPage> mPageStack = new Stack<UIPage>(10);                               // 记录当前的页面堆栈。
         private Dictionary<string, UIWindow> mWindows = new Dictionary<string, UIWindow>();     // 记录打开的Window。
@@ -104,7 +106,9 @@ namespace GGFramework.GGUI
             GameObject root = new GameObject();
             mRoot = root.AddComponent<UIBase>();
             root.name = "uiRoot";
-            Implementation.Init(root, uiAnimationRoot);
+            layerRoot = GameObject.FindWithTag("UIRoot");
+            if (!layerRoot) throw new InvalidOperationException("没有找到Tag为UIRoot的对象！");
+            Implementation.Init(layerRoot, uiAnimationRoot);
 
             for (int i = (int)UILayer.Root; i < (int)UILayer.Count; ++i)
             {
@@ -160,7 +164,7 @@ namespace GGFramework.GGUI
          */
         private GameObject GetCreateGroup(UILayer layer)
         {
-            GameObject uiRoot = GameObject.FindWithTag("UIRoot");
+            GameObject uiRoot = layerRoot;
             if (uiRoot == null)
             {
                 throw new Exception("没有找到Tag为UIRoot的对象！");
@@ -168,12 +172,19 @@ namespace GGFramework.GGUI
             }
             string layerName = layer.ToString();
             Transform transform = uiRoot.transform.Find(layerName);
+            int depth = UILayerDepth.ContainsKey(layer) ? UILayerDepth[layer] : 0;
             if (transform != null)
             {
+                (Implementation as IUILayerOrdering)?.RefreshLayerGroup(transform.gameObject, depth);
                 return transform.gameObject;
             }
-            int depth = UILayerDepth.ContainsKey(layer) ? UILayerDepth[layer] : 0;
             return Implementation.CreateLayerGroup(layerName, depth, uiRoot.transform);
+        }
+
+        /// <summary>Refresh backend ordering after adding or moving panels inside a managed layer.</summary>
+        public void RefreshLayerOrder(UILayer layer)
+        {
+            GetCreateGroup(layer);
         }
 
         public void SetUIBase(UISystem.UILayer layer, string name, UIBase uiBase)
@@ -276,6 +287,35 @@ namespace GGFramework.GGUI
             return true;
         }
 
+        /// <summary>Register the framework overlays from prefabs supplied by the caller.</summary>
+        public void CreateFrameworkUIs(UIDialog dialog, UILoading loading, UIWaiting waiting)
+        {
+            if (!dialog) throw new ArgumentNullException(nameof(dialog));
+            if (!loading) throw new ArgumentNullException(nameof(loading));
+            if (!waiting || !waiting.view) throw new ArgumentException("Waiting requires a view.", nameof(waiting));
+            if (mDialog || mLoading || mWaiting) throw new InvalidOperationException("Framework overlays already exist.");
+            if (mUITable[UILayer.Dialog].ContainsKey("UIDialog") || mUITable[UILayer.Loading].ContainsKey("UILoading") ||
+                mUITable[UILayer.Waiting].ContainsKey("UIWaiting"))
+                throw new InvalidOperationException("A framework overlay name is already registered.");
+            try
+            {
+                mDialog = (UIDialog)Create(UILayer.Dialog, "UIDialog", dialog.gameObject);
+                mLoading = (UILoading)Create(UILayer.Loading, "UILoading", loading.gameObject);
+                mWaiting = (UIWaiting)Create(UILayer.Waiting, "UIWaiting", waiting.gameObject);
+                mDialog.LoadOnce();
+                mLoading.LoadOnce();
+                mWaiting.LoadOnce();
+                SetUIBase(UILayer.Dialog, "UIDialog", mDialog);
+                SetUIBase(UILayer.Loading, "UILoading", mLoading);
+                SetUIBase(UILayer.Waiting, "UIWaiting", mWaiting);
+            }
+            catch
+            {
+                DestroyFrameworkUIs();
+                throw;
+            }
+        }
+
         public void DestroyFrameworkUIs()
         {
             DestroyDialog("UIDialog");
@@ -301,23 +341,51 @@ namespace GGFramework.GGUI
                 return null;
             }
             GameObject uiRoot = GetCreateGroup(layer);
-            GameObject uiObjectInstance = UnityEngine.Object.Instantiate(uiObject) as GameObject;
+            if (!(uiObject is GameObject prefab) || !prefab.GetComponent<UIBase>())
+                throw new ArgumentException("需要挂载UI脚本，例如：UIPage, UIWindow！-" + name, nameof(uiObject));
+            bool preserveRect = Implementation is UGUI.UGUIImplementation;
+            GameObject uiObjectInstance;
+            if (preserveRect)
+            {
+                // Bind before Awake and preserve the prefab RectTransform's local layout.
+                if (!inactiveStaging)
+                {
+                    inactiveStaging = new GameObject("GGUI prefab staging");
+                    inactiveStaging.SetActive(false);
+                    inactiveStaging.transform.SetParent(transform, false);
+                }
+                uiObjectInstance = Instantiate(prefab, inactiveStaging.transform, false);
+            }
+            else
+            {
+                uiObjectInstance = Instantiate(prefab);
+            }
             UIBase baseUI = uiObjectInstance.GetComponent<UIBase>();
-            if (baseUI == null)
-            {
-                Destroy(uiObjectInstance);
-                throw new Exception("需要挂载UI脚本，例如：UIPage, UIWindow...！" + name);
-                return null;
-            }
             baseUI.Name = name;
+            baseUI.BindImplementation(Implementation);
             uiObjectInstance.layer = LayerMask.NameToLayer("UI");
-            if (uiRoot != null)
+            if (preserveRect)
             {
-                uiObjectInstance.transform.parent = uiRoot.transform;
+                uiObjectInstance.SetActive(false);
+                uiObjectInstance.transform.SetParent(uiRoot.transform, false);
             }
-            uiObjectInstance.transform.localPosition = Vector3.zero;
-            uiObjectInstance.transform.localScale = Vector3.one;
-            uiObjectInstance.SetActive(false);
+            else
+            {
+                uiObjectInstance.transform.SetParent(uiRoot.transform);
+                uiObjectInstance.transform.localPosition = Vector3.zero;
+                uiObjectInstance.transform.localScale = Vector3.one;
+                uiObjectInstance.SetActive(false);
+            }
+            try
+            {
+                (Implementation as IUILayerOrdering)?.RefreshLayerGroup(uiRoot, UILayerDepth[layer]);
+            }
+            catch
+            {
+                uiObjectInstance.transform.SetParent(inactiveStaging ? inactiveStaging.transform : null, false);
+                Destroy(uiObjectInstance);
+                throw;
+            }
 
             //baseUI.Path = path;
             //if (popTweener != null && baseUI.tweenObject != null)
@@ -510,22 +578,27 @@ namespace GGFramework.GGUI
         {
             Debug.Log("CS PresentPage->" + name);
             Action doPresent = () => {
-                UIPage currentPage = null;
-                if (mPageStack.Count > 0)
-                {
-                    if (hideCurrentPage)
-                    {
-                        currentPage = mPageStack.Peek();
-                    }
-                }
-
                 UIPage newPage = GetPage(name);
+                if (newPage == null) return;
+                UIPage currentPage = mPageStack.Count > 0 ? mPageStack.Peek() : null;
+                if (currentPage == newPage)
+                {
+                    // Repeated navigation (including double clicks) must not hide or push itself.
+                    onShow?.Invoke();
+                    return;
+                }
+                if (mPageStack.Contains(newPage))
+                {
+                    // A page has one instance: navigating back to it unwinds instead of duplicating it.
+                    DismissPage(name, false);
+                    onShow?.Invoke();
+                    return;
+                }
                 mPageStack.Push(newPage);
                 newPage.Show();
-                if (currentPage != null)
+                if (hideCurrentPage && currentPage != null)
                 {
-                    currentPage.Hide();
-                    //currentPage.gameObject.SetActive(false);
+                    HidePage(currentPage);
                 }
                 if (onShow != null)
                 {
