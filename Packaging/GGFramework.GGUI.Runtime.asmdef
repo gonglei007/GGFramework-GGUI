@@ -5,5 +5,12 @@
     "UnityEngine.UI",
     "Unity.TextMeshPro"
   ],
-  "autoReferenced": true
+  "autoReferenced": true,
+  "versionDefines": [
+    {
+      "name": "com.gonglei.ggframework.ggui.ugui",
+      "expression": "",
+      "define": "GGUI_UGUI_PACKAGE"
+    }
+  ]
 }

@@ -1,12 +1,22 @@
-# GGUI hosted UGUI package
+# GGUI UGUI package
 
-Local preview exported directly from the canonical GGUI source files. UIHost manages
+UGUI preview exported directly from the canonical GGUI source files. UIHost manages
 instance-owned windows in existing layer transforms; UIBase/UIWindow provide their
 lifecycle. UGUIImplementation supports UGUI/TMP text, buttons, pointer masks,
 normalized progress, layout and unscaled fades. ModalFocusScope owns keyboard
 focus and restores the previous selection.
 
-## Install the local preview
+## Install
+
+In Unity 6000.3, select **Install package from git URL** and enter:
+
+```text
+https://github.com/gonglei007/GGFramework-GGUI.git?path=/UGUI#ugui-v0.1.0-preview.4
+```
+
+If your code uses an assembly definition, reference `GGFramework.GGUI.Runtime`.
+
+### Export a local archive
 
 From the GGUI repository root, use Node.js and a `tar` executable on PATH. Pass an
 output directory that does not exist:
@@ -61,10 +71,16 @@ layer. Closing the lease hides the current window and destroys its instance.
 
 ## Scope and ownership
 
-The export does not compile the old UISystem, NGUI, AssetBundle resource backend,
-Lua or third-party bundles. Those APIs remain in the original project and are not
-claimed as migrated. Hosting existing layers does not change their sibling order,
-canvas sorting, positions, scales, styles or resource ownership.
+For a package-owned page stack, create an inactive GameObject, add `UISystem`,
+and call `Init(new UGUIImplementation(), canvas.gameObject)` before activating
+it. Register a page or window with `Create` and `SetUIBase`. Supply the
+framework overlays with `CreateFrameworkUIs(dialog, loading, waiting)`.
+Use `PresentPage` and `DismissPage` for navigation. The UISystem instance owns
+the injected implementation after initialization. The application supplies
+prefabs and any optional loading effects.
+
+The full GGUI project provides NGUI, Lua integration and the legacy resource
+loader. Package-based pages can use a host loader and register ready prefabs.
 
 Initialize UIHost with an explicit IUIImplementation, register child transforms,
 and Present a window already parented to its layer. Dispose its lease to close it.
@@ -77,5 +93,6 @@ The legacy project installs a fallback resolver in Bridge/LegacyUIImplementation
 The hosted package has no hidden singleton fallback. Existing game components
 that retain serialized GUIDs may derive from ModalFocusScope.
 
-This preview is unpublished. Record the base commit, exact export manifest and
-archive hash; a base commit alone does not contain uncommitted candidate changes.
+Published tags point to an export committed under `UGUI/`. The parent of the
+tagged commit identifies the canonical source. When testing a local archive,
+keep the source receipt and archive hash with the build.

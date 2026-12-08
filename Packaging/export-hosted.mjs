@@ -17,7 +17,15 @@ async function collect(relative,destination){
   if(entry.isDirectory())await collect(from,to);else if(entry.isFile())map.push([from,to]);
  }
 }
-for(const file of ['UIBase.cs','UIBase.cs.meta','UIWindow.cs','UIWindow.cs.meta'])map.push([sourceRoot+'/'+file,'Runtime/'+file]);
+for (const file of [
+  'UIBase.cs', 'UIComponent.cs', 'UIDialog.cs', 'UILoading.cs', 'UIPage.cs', 'UIWaiting.cs', 'UIWindow.cs',
+  'Adaptors/TextAdaptor.cs', 'Bridge/IFunction.cs', 'Systems/UISystem.cs', 'Utils/UIAnimationClipEvent.cs'
+]) {
+  for (const suffix of ['', '.meta']) map.push([sourceRoot + '/' + file + suffix, 'Runtime/' + file + suffix]);
+}
+for (const folder of ['Adaptors', 'Bridge', 'Systems', 'Utils'])
+  map.push([sourceRoot + '/' + folder + '.meta', 'Runtime/' + folder + '.meta']);
+map.push(['Packaging/hosted-package.json.meta','package.json.meta']);
 for(const [from,to] of [['GGUI/Assets/Scripts/GGUI.meta','Runtime.meta'],['GGUI/Assets/Scripts/GGUI/Abstraction.meta','Runtime/Abstraction.meta'],['GGUI/Assets/Scripts/GGUI/Hosting.meta','Runtime/Hosting.meta'],['GGUI/Assets/Scripts/GGUI/Implementation.meta','Runtime/Implementation.meta'],['GGUI/Assets/Scripts/GGUI/Implementation/UGUI.meta','Runtime/Implementation/UGUI.meta'],['Packaging/GGFramework.GGUI.Runtime.asmdef.meta','Runtime/GGFramework.GGUI.Runtime.asmdef.meta'],['Packaging/README-hosted.md.meta','README.md.meta']])map.push([from,to]);
 for(const dir of ['Abstraction','Hosting','Implementation/UGUI'])await collect(sourceRoot+'/'+dir,'Runtime/'+dir);
 const rows=[];

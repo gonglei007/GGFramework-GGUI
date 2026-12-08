@@ -3,6 +3,10 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
+#if GGUI_UGUI_PACKAGE
+namespace GGFramework.GGUI
+{
+#endif
 /// <summary>
 /// 此脚本用于解决UI动画回调的问题，回调默认加到主Clip上
 /// </summary>
@@ -66,3 +70,6 @@ public class UIAnimationClipEvent : MonoBehaviour
     }
 
 }
+#if GGUI_UGUI_PACKAGE
+}
+#endif

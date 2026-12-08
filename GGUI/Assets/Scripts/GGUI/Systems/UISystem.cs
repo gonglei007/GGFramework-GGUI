@@ -12,7 +12,11 @@ namespace GGFramework.GGUI
      * TODO: GL - 各层次挂在不同的gameobject上面（pages, windows, dialogs...）
      * 游戏进入一个状态后，先加载一个初始化的Page。然后后台根据配置，自动加载其它Page。
      */
+#if GGUI_UGUI_PACKAGE
+    public class UISystem : MonoBehaviour
+#else
     public class UISystem : Singleton<UISystem>
+#endif
     {
         public enum UILayer
         {
@@ -27,6 +31,7 @@ namespace GGFramework.GGUI
             Count,
         };
 
+#if !GGUI_UGUI_PACKAGE
         // UI 实现层。核心逻辑通过它调用具体引擎（NGUI/UGUI），实现解耦与运行期切换。
         private static IUIImplementation sImplementation;
 
@@ -39,6 +44,7 @@ namespace GGFramework.GGUI
             sImplementation = implementation;
         }
 
+#endif
         public GameObject uiAnimationRoot = null;
         //public GameObject popTweener;
 
@@ -64,8 +70,10 @@ namespace GGFramework.GGUI
         private UIDialog mDialog = null;
         private UILoading mLoading = null;
         private UIWaiting mWaiting = null;
+#if !GGUI_UGUI_PACKAGE
         private Dictionary<string, Action> uiActionTable = new Dictionary<string, Action>();    // ui异步操作表。
 
+#endif
         private TextAdaptor textAdaptor = new TextAdaptor();
         public TextAdaptor TextAdaptor
         {
@@ -80,6 +88,7 @@ namespace GGFramework.GGUI
         /// </summary>
         public IUIImplementation Implementation { get; private set; }
 
+#if !GGUI_UGUI_PACKAGE
         /// <summary>
         /// 实例级注入 UI 实现（仅在 Awake 之前、Implementation 尚未初始化时生效）。
         /// </summary>
@@ -108,14 +117,7 @@ namespace GGFramework.GGUI
             root.name = "uiRoot";
             layerRoot = GameObject.FindWithTag("UIRoot");
             if (!layerRoot) throw new InvalidOperationException("没有找到Tag为UIRoot的对象！");
-            Implementation.Init(layerRoot, uiAnimationRoot);
-
-            for (int i = (int)UILayer.Root; i < (int)UILayer.Count; ++i)
-            {
-                mUITable[(UILayer)i] = new Dictionary<string, UIBase>();
-                GetCreateGroup(((UILayer)i));
-            }
-            mUITable[UILayer.Root]["Root"] = mRoot;
+            InitializeLayers();
             ResourceSystem.Instance.onResourceLoaded += OnUIResourceLoaded;
             //TODO: GL - 构建存储UI对象的分组GameObject
         }
@@ -157,6 +159,42 @@ namespace GGFramework.GGUI
             {
                 doPresent();
             }
+        }
+
+#endif
+#if GGUI_UGUI_PACKAGE
+        public Func<string, GameObject> ResolveLoadingEffect { get; set; }
+
+        // Configure the instance before activating its host GameObject.
+        public void Init(IUIImplementation implementation, GameObject root)
+        {
+            Implementation = implementation ?? throw new ArgumentNullException(nameof(implementation));
+            layerRoot = root ? root : throw new ArgumentNullException(nameof(root));
+        }
+
+        private void Awake()
+        {
+            if (Implementation == null || !layerRoot)
+                throw new InvalidOperationException("Configure UISystem before activating its host.");
+            var root = new GameObject("uiRoot");
+            root.transform.SetParent(transform, false);
+            mRoot = root.AddComponent<UIBase>();
+            InitializeLayers();
+        }
+
+        private void OnDestroy() => (Implementation as IDisposable)?.Dispose();
+#endif
+
+        private void InitializeLayers()
+        {
+            Implementation.Init(layerRoot, uiAnimationRoot);
+            for (int i = (int)UILayer.Root; i < (int)UILayer.Count; ++i)
+            {
+                var layer = (UILayer)i;
+                mUITable[layer] = new Dictionary<string, UIBase>();
+                GetCreateGroup(layer);
+            }
+            mUITable[UILayer.Root]["Root"] = mRoot;
         }
 
         /**
@@ -255,6 +293,7 @@ namespace GGFramework.GGUI
             return currentPage;
         }
 
+#if !GGUI_UGUI_PACKAGE
         public bool LoadFrameworkUIs(Action<Exception> callback)
         {
             //TODO: 从ResourceSystem获取通用UI的对象。
@@ -287,6 +326,7 @@ namespace GGFramework.GGUI
             return true;
         }
 
+#endif
         /// <summary>Register the framework overlays from prefabs supplied by the caller.</summary>
         public void CreateFrameworkUIs(UIDialog dialog, UILoading loading, UIWaiting waiting)
         {
@@ -323,6 +363,7 @@ namespace GGFramework.GGUI
             DestroyWaiting("UIWaiting");
         }
 
+#if !GGUI_UGUI_PACKAGE
         /**
          * （通过加载的Object）创建通用UI。供整个游戏使用。
          */
@@ -333,6 +374,7 @@ namespace GGFramework.GGUI
             return uiBase;
         }
 
+#endif
         public UIBase Create(UILayer layer, string name, UnityEngine.Object uiObject)
         {
             if (uiObject == null)
@@ -363,6 +405,13 @@ namespace GGFramework.GGUI
             UIBase baseUI = uiObjectInstance.GetComponent<UIBase>();
             baseUI.Name = name;
             baseUI.BindImplementation(Implementation);
+#if GGUI_UGUI_PACKAGE
+            if (baseUI is UILoading loading)
+            {
+                loading.Text = TextAdaptor;
+                loading.ResolveEffect = ResolveLoadingEffect;
+            }
+#endif
             uiObjectInstance.layer = LayerMask.NameToLayer("UI");
             if (preserveRect)
             {
@@ -396,6 +445,7 @@ namespace GGFramework.GGUI
             return baseUI;
         }
 
+#if !GGUI_UGUI_PACKAGE
         public UIDialog CreateDialog(string name)
         {
             UIBase uiBase = GetUIBase(UILayer.Dialog, name);
@@ -411,6 +461,7 @@ namespace GGFramework.GGUI
             return dialog;
         }
 
+#endif
         public void DestroyDialog(string name)
         {
             RemoveUIBase(UILayer.Dialog, name);
@@ -422,6 +473,7 @@ namespace GGFramework.GGUI
             }
         }
 
+#if !GGUI_UGUI_PACKAGE
         public UILoading CreateLoading(string name)
         {
             UIBase uiBase = GetUIBase(UILayer.Loading, name);
@@ -437,6 +489,7 @@ namespace GGFramework.GGUI
             return loading;
         }
 
+#endif
         public void DestroyLoading(string name)
         {
             RemoveUIBase(UILayer.Loading, name);
@@ -448,6 +501,7 @@ namespace GGFramework.GGUI
             }
         }
 
+#if !GGUI_UGUI_PACKAGE
         public UIWaiting CreateWaiting(string name)
         {
             UIBase uiBase = GetUIBase(UILayer.Waiting, name);
@@ -463,6 +517,7 @@ namespace GGFramework.GGUI
             return waiting;
         }
 
+#endif
         public void DestroyWaiting(string name)
         {
             RemoveUIBase(UILayer.Waiting, name);
@@ -474,6 +529,7 @@ namespace GGFramework.GGUI
             }
         }
 
+#if !GGUI_UGUI_PACKAGE
         public void CreatePage(string name, Action<UIPage, bool> callback)
         {
             UIPage page = null;
@@ -571,6 +627,7 @@ namespace GGFramework.GGUI
         //    });
         //}
 
+#endif
         /**
          * 显示指定页面
          */
@@ -607,11 +664,13 @@ namespace GGFramework.GGUI
             };
             if (GetUIBase(UILayer.Page, name) == null)
             {
+#if !GGUI_UGUI_PACKAGE
                 if (!uiActionTable.ContainsKey(name))
                 {
                     uiActionTable[name] = doPresent;
                 }
                 ResourceSystem.Instance.ReorderDownloadListByAssetName(name);
+#endif
                 return false;
             }
             doPresent();
@@ -940,7 +999,11 @@ namespace GGFramework.GGUI
                 ShowLoading(iName);
             }
 
+#if GGUI_UGUI_PACKAGE
+            StartCoroutine(DelayShowLoading(name, delay));
+#else
             CoroutineUtil.DoCoroutine(DelayShowLoading(name, delay));
+#endif
         }
 
         public void HideLoading(string hideFXName, Action onFinish = null)

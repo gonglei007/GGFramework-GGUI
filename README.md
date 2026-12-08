@@ -12,7 +12,7 @@ Unity 游戏客户端 UI 框架，提供可插拔控件接口、分层管理、�
 
 ## 模块关系
 
-本工程通过 UPM 固定使用 **Core v0.1.1**，`Dependency` 中包含资源实现副本；UI 控件经 `Abstraction` 与后端解耦。NGUI 为现有实现，UGUI 目录现提供控件、焦点及实例托管能力，旧 UISystem 的资源组合仍需独立适配。Demo 的旧 UI 集成副本用于体验页面流程，当前接口层以本仓库为准。
+本工程通过 UPM 固定使用 **Core v0.1.1**，`Dependency` 中包含资源实现副本。独立 **GGUI UGUI 0.1.0-preview.4** 包提供 UGUI/TMP 控件、窗口托管、页面栈和 Canvas 分层。现有 NGUI 与资源加载由完整工程提供。[UGUI 包安装与快速开始](Packaging/README-hosted.md)
 
 完整依赖图、工程锁定版本和源码副本边界由[架构文档中心](https://github.com/gonglei007/GGFramework-Docs#模块关系)统一维护。
 

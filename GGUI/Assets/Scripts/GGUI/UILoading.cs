@@ -24,6 +24,11 @@ namespace GGFramework.GGUI
         public GameObject baseLoadingRoot;
         public Dictionary<string, Animation> fxDic = new Dictionary<string, Animation>();
 
+#if GGUI_UGUI_PACKAGE
+        internal TextAdaptor Text { get; set; } = new TextAdaptor();
+        internal Func<string, GameObject> ResolveEffect { get; set; }
+#endif
+
         private string hint = null;
         private float hintSwitchTimer = 0.0f;
         //private float percent = 0.0f;
@@ -80,16 +85,20 @@ namespace GGFramework.GGUI
         {
             try
             {
-                string strHintCount = UISystem.Instance.TextAdaptor.GetText("hint_count");
+#if GGUI_UGUI_PACKAGE
+                var text = Text;
+#else
+                var text = UISystem.Instance.TextAdaptor;
+#endif
 
                 int hintCount = 0;
-                bool result = int.TryParse(UISystem.Instance.TextAdaptor.GetText("hint_count"), out hintCount);
+                bool result = int.TryParse(text.GetText("hint_count"), out hintCount);
                 if (result)
                 {
                     if (hintCount > 0)
                     {
                         int hintIndex = UnityEngine.Random.Range(1, hintCount + 1);
-                        string strHint = UISystem.Instance.TextAdaptor.GetText("hint_text_" + hintIndex.ToString());
+                        string strHint = text.GetText("hint_text_" + hintIndex.ToString());
                         if (labelTipsText != null)
                         {
                             labelTipsText.text = strHint == null ? "" : strHint;
@@ -110,13 +119,17 @@ namespace GGFramework.GGUI
         public void LoadFX(string fxName)
         {
             //TODO: 加载动画,完成后调用回调函数
-            ResourceObject temp = ResourceSystem.Instance.GetObject(ResourceSystem.Tag.UI, fxName);
-            if (temp.assetObject == null)
+#if GGUI_UGUI_PACKAGE
+            var prefab = ResolveEffect?.Invoke(fxName);
+#else
+            var prefab = ResourceSystem.Instance.GetObject(ResourceSystem.Tag.UI, fxName)?.assetObject as GameObject;
+#endif
+            if (!prefab)
             {
                 Debug.LogError("此特效资源没有加载！-" + fxName);
                 return;
             }
-            GameObject fx = GameObject.Instantiate(temp.assetObject as GameObject);
+            GameObject fx = GameObject.Instantiate(prefab);
             if (fx != null)
             {
                 Animation anim = fx.GetComponent<Animation>();
