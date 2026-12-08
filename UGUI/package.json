@@ -1,0 +1,11 @@
+{
+  "name": "com.gonglei.ggframework.ggui.ugui",
+  "version": "0.1.0-preview.4",
+  "displayName": "GGFramework GGUI UGUI",
+  "description": "GGUI UGUI/TMP controls, page and window layers, modal focus and overlays.",
+  "unity": "6000.3",
+  "dependencies": {
+    "com.unity.ugui": "2.0.0",
+    "com.unity.modules.animation": "1.0.0"
+  }
+}
