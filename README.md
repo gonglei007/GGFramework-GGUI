@@ -32,15 +32,15 @@ flowchart TD
     Backend{"项目使用哪套 UI？"}
     Backend -->|NGUI| Ngui["NGUI + UISystem"]
     Backend -->|UGUI| Owner{"谁管理页面栈和分层？"}
-    Owner -->|由 UISystem 管理| Ugui["UGUI + UISystem"]
-    Owner -->|由宿主管理| Hosted["Hosted UIHost：托管窗口实例"]
+    Owner -->|由 UISystem 管理| Ugui["独立 UGUI 包 · UISystem 页面栈"]
+    Owner -->|由宿主管理| Hosted["独立 UGUI 包 · UIHost 窗口租约"]
 ```
 
 | 接入方式 | 适用场景 | 第一步与预期结果 |
 | --- | --- | --- |
 | NGUI + `UISystem` | 已有 NGUI、资源加载和页面栈 | 按[接入指南](documents/quickstart.md)准备 `UIRoot` 与框架 UI，播放 [NGUI 场景](GGUI/Assets/Demo/Demo.unity)观察页面与窗口。 |
-| UGUI + `UISystem` | 使用 Canvas，希望由 `UISystem` 管理页面栈和分层 | 播放 [UGUI 场景](GGUI/Assets/Demo/UguiDemo.unity)，从首页打开窗口再切页，观察窗口随首页关闭。[接入步骤](docs/ui-layer-management.md#ugui-体验与接入) |
-| Hosted `UIHost` | Canvas、层级与窗口实例由项目创建，希望托管窗口替换、释放和焦点 | 按[托管预览包说明](Packaging/README-hosted.md)导出本地包并注册已有层，打开窗口，再关闭租约，观察窗口实例被释放。 |
+| UGUI + `UISystem` | 使用 Canvas，希望由 `UISystem` 管理页面栈和分层 | [安装已发布 UGUI 包](Packaging/README-hosted.md#install)，也可播放 [UGUI 场景](GGUI/Assets/Demo/UguiDemo.unity)，从首页打开窗口再切页，观察窗口随首页关闭。[接入步骤](docs/ui-layer-management.md#ugui-体验与接入) |
+| Hosted `UIHost` | Canvas、层级与窗口实例由项目创建，希望托管窗口替换、释放和焦点 | [安装已发布 UGUI 包](Packaging/README-hosted.md#install)并注册已有层，打开窗口，再关闭租约，观察窗口实例被释放。 |
 
 ## 简介
 
@@ -262,8 +262,10 @@ classDiagram
 
 共享执行器按 [Demo `6fba3a3`](https://github.com/gonglei007/GGFramework-Demo/tree/6fba3a32aae1951df8dd034dd15f36a36ab25895/tools/ci) 固定复用，保持本模块运行时依赖不变。[本地命令、一次性 Windows runner、触发规则、artifact 与边界](https://github.com/gonglei007/GGFramework-Demo/blob/6fba3a32aae1951df8dd034dd15f36a36ab25895/tools/ci/README.md)统一维护。分支 push 会排队真实 Unity job，PR 托管契约检查不能代替 Unity；没有 runner 时不会计为 Unity 通过。每轮结束后注销 runner，不安装服务、不上传 Unity 授权。
 
-## Hosted UGUI 本地候选
+<a name="hosted-ugui-本地候选"></a>
+
+## 发布的 UGUI 包与本地导出
 
 在 Unity 打开 [UGUI Demo](GGUI/Assets/Demo/UguiDemo.unity) 并进入 Play Mode，体验页面、窗口、模态对话框、加载进度和等待遮罩。接入步骤见 [Layer 管理与导航规则](docs/ui-layer-management.md#ugui-体验与接入)。
 
-[托管包说明](Packaging/README-hosted.md)描述窗口租约、当前实例、关闭与重入、焦点、控件适配及明确未导出的旧接口。`Packaging/export-hosted.mjs <新输出目录>` 从规范源码导出固定 tarball 和逐文件来源清单，不复制另一份维护正文。当前预览未发布；本机测试边界由消费项目的构建与验收记录说明，不能仅依据 README 宣称完整 GGUI 或全部平台通过。
+[托管包说明](Packaging/README-hosted.md)描述窗口租约、当前实例、关闭与重入、焦点、控件适配及明确未导出的旧接口。`Packaging/export-hosted.mjs <新输出目录>` 从规范源码导出固定 tarball 和逐文件来源清单，不复制另一份维护正文。预览版 `ugui-v0.1.0-preview.4` 已提供 Git 安装入口。Demo 固定使用同一发布提交 `e9fd344`，主大厅与独立场景均使用包内页面栈。可按 [Demo UGUI 指南](https://github.com/gonglei007/GGFramework-Demo/blob/main/documents/ugui-showcase.md)观察实际窗口与导航行为。
