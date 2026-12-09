@@ -30,7 +30,18 @@ namespace GGFramework.GGUI
         }
         internal void LoadOnce(){if(loaded)return;loaded=true;OnLoad();}
         protected virtual void OnDisable(){visibilityRevision++;}
-        protected virtual void OnDestroy(){visibilityRevision++;if(host)host.Forget(this);}
+#if !GGUI_UGUI_PACKAGE
+        private IDisposable prefabLease;
+        internal void OwnPrefab(IDisposable lease) => prefabLease = lease;
+#endif
+        protected virtual void OnDestroy()
+        {
+            visibilityRevision++;
+            if (host) host.Forget(this);
+#if !GGUI_UGUI_PACKAGE
+            prefabLease?.Dispose();
+#endif
+        }
 
         protected virtual void Awake()
         {

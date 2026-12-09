@@ -34,6 +34,74 @@ namespace GGFramework.GGUI
 #if !GGUI_UGUI_PACKAGE
         // UI 实现层。核心逻辑通过它调用具体引擎（NGUI/UGUI），实现解耦与运行期切换。
         private static IUIImplementation sImplementation;
+        private readonly HashSet<IDisposable> pendingPrefabs = new HashSet<IDisposable>();
+        private int prefabSourceGeneration;
+        private IUIPrefabSource prefabSource = new LegacyUIPrefabSource();
+        private Action<Action<Exception>> preloadFramework = LegacyUIPrefabSource.PreloadFramework;
+        private Action<string> prioritizePrefab = LegacyUIPrefabSource.Prioritize;
+
+        public void ConfigurePrefabSource(IUIPrefabSource source,
+            Action<Action<Exception>> preload = null, Action<string> prioritize = null)
+        {
+            if (source == null) throw new ArgumentNullException(nameof(source));
+            CancelPendingPrefabs();
+            uiActionTable.Clear();
+            prefabSource = source;
+            preloadFramework = preload;
+            prioritizePrefab = prioritize;
+        }
+
+        private void CancelPendingPrefabs()
+        {
+            prefabSourceGeneration++;
+            foreach (var request in pendingPrefabs) request.Dispose();
+            pendingPrefabs.Clear();
+        }
+
+        private void AwaitPrefab(string name, Action<UIPrefabLease> ready)
+        {
+            IDisposable request = null;
+            bool delivered = false;
+            int generation = prefabSourceGeneration;
+            request = prefabSource.WhenAvailable(name, lease =>
+            {
+                if (delivered || !this || generation != prefabSourceGeneration)
+                {
+                    lease?.Dispose();
+                    return;
+                }
+                delivered = true;
+                if (request != null)
+                {
+                    pendingPrefabs.Remove(request);
+                    request.Dispose();
+                }
+                ready(lease);
+            });
+            if (request != null)
+            {
+                if (delivered || generation != prefabSourceGeneration) request.Dispose();
+                else pendingPrefabs.Add(request);
+            }
+        }
+
+        private T CreateFromPrefab<T>(UILayer layer, string name, UIPrefabLease lease) where T : UIBase
+        {
+            if (lease == null) return null;
+            try
+            {
+                if (!lease.Prefab || !lease.Prefab.GetComponent<T>())
+                    throw new ArgumentException("Prefab does not contain the expected UI component: " + name);
+                var view = (T)Create(layer, name, lease.Prefab);
+                view.OwnPrefab(lease);
+                return view;
+            }
+            catch
+            {
+                lease.Dispose();
+                throw;
+            }
+        }
 
         /// <summary>
         /// 在 UISystem 实例创建（Awake）之前调用，用于注入 UI 实现（例如切换到 UGUI）。
@@ -118,17 +186,13 @@ namespace GGFramework.GGUI
             layerRoot = GameObject.FindWithTag("UIRoot");
             if (!layerRoot) throw new InvalidOperationException("没有找到Tag为UIRoot的对象！");
             InitializeLayers();
-            ResourceSystem.Instance.onResourceLoaded += OnUIResourceLoaded;
             //TODO: GL - 构建存储UI对象的分组GameObject
         }
 
         private void OnDestroy()
         {
-            // 取消资源加载事件订阅，避免单例销毁后残留悬挂引用（编辑器 Play Mode 切换尤甚）。
-            if (ResourceSystem.Instance != null)
-            {
-                ResourceSystem.Instance.onResourceLoaded -= OnUIResourceLoaded;
-            }
+            CancelPendingPrefabs();
+            uiActionTable.Clear();
         }
 
         // Start is called before the first frame update
@@ -143,22 +207,11 @@ namespace GGFramework.GGUI
 
         }
 
-        void OnUIResourceLoaded(ResourceItem resourceItem)
+        private void CompletePendingPresentation(string name)
         {
-            if (resourceItem == null)
-            {
-                return;
-            }
-            Debug.LogWarning("--->资源加载完成:" + resourceItem.name + "|" + resourceItem.path);
-            if (!uiActionTable.ContainsKey(resourceItem.name))
-            {
-                return;
-            }
-            Action doPresent = uiActionTable[resourceItem.name];
-            if (doPresent != null)
-            {
-                doPresent();
-            }
+            if (!uiActionTable.TryGetValue(name, out var present)) return;
+            uiActionTable.Remove(name);
+            present();
         }
 
 #endif
@@ -296,23 +349,8 @@ namespace GGFramework.GGUI
 #if !GGUI_UGUI_PACKAGE
         public bool LoadFrameworkUIs(Action<Exception> callback)
         {
-            //TODO: 从ResourceSystem获取通用UI的对象。
-            //TODO: 异常检查，如果发生异常，弹出原生异常弹框，抛出日志。
-            //ResourceSystem.Instance.Load(GameSystem.ResourceGroup_Framework, ResourceSystem.Tag.UI, "UILoading", "Framework/UI/UILoading");
-            //ResourceSystem.Instance.Load(GameSystem.ResourceGroup_Framework, ResourceSystem.Tag.UI, "UIDialog", "Framework/UI/UIDialog");
-            //ResourceSystem.Instance.Load(GameSystem.ResourceGroup_Framework, ResourceSystem.Tag.UI, "UIWaiting", "Framework/UI/UIWaiting");
-            ResourceSystem.Instance.Reset();
-            ResourceSystem.Instance.AddResourceItem(new ResourceItem(null, ResourceSystem.Tag.UI, "uiframework", 0));
-            // 调用资源加载
-            ResourceSystem.Instance.StartLoading(
-                (Exception e) => {
-                    if (callback != null)
-                    {
-                        callback(e);
-                    }
-                },
-                (Exception e) => {
-                });
+            if (preloadFramework == null) callback?.Invoke(null);
+            else preloadFramework(callback);
 
             return true;
         }
@@ -369,9 +407,9 @@ namespace GGFramework.GGUI
          */
         public UIBase CreateCommonUI(UILayer layer, string name)
         {
-            ResourceObject resObject = ResourceSystem.Instance.GetObject(ResourceSystem.Tag.UI, name);
-            UIBase uiBase = Create(layer, name, resObject.assetObject);
-            return uiBase;
+            var lease = prefabSource.Acquire(name);
+            if (lease == null) throw new InvalidOperationException("UI prefab is unavailable: " + name);
+            return CreateFromPrefab<UIBase>(layer, name, lease);
         }
 
 #endif
@@ -405,13 +443,15 @@ namespace GGFramework.GGUI
             UIBase baseUI = uiObjectInstance.GetComponent<UIBase>();
             baseUI.Name = name;
             baseUI.BindImplementation(Implementation);
-#if GGUI_UGUI_PACKAGE
             if (baseUI is UILoading loading)
             {
+#if GGUI_UGUI_PACKAGE
                 loading.Text = TextAdaptor;
                 loading.ResolveEffect = ResolveLoadingEffect;
-            }
+#else
+                loading.ResolveEffect = name => prefabSource.FindEffect(name);
 #endif
+            }
             uiObjectInstance.layer = LayerMask.NameToLayer("UI");
             if (preserveRect)
             {
@@ -545,23 +585,24 @@ namespace GGFramework.GGUI
                     }
                     return;
                 }
-                //ResourceObject resObject = ResourceSystem.Instance.GetObject(ResourceSystem.Tag.UI, name);
-                ResourceSystem.Instance.ListenObject(name, (ResourceObject resObject) => {
-                    page = Create(UILayer.Page, name, resObject.assetObject) as UIPage;
-                    page.Parent = mRoot;
-                    SetUIBase(UILayer.Page, name, page as UIBase);
-
-                    ResourceObject[] componentList = ResourceSystem.Instance.GetAssets<UIComponent>(ResourceSystem.Tag.UI, resObject.bundleName);
-                    foreach (ResourceObject component in componentList)
+                AwaitPrefab(name, lease =>
+                {
+                    if (lease == null) { callback?.Invoke(null, false); return; }
+                    if (mUITable[UILayer.Page].TryGetValue(name, out var existing))
                     {
-                        page.SetComponent(component.assetName, component.assetObject as UIComponent);
+                        lease.Dispose();
+                        callback?.Invoke((UIPage)existing, true);
+                        return;
                     }
+                    page = CreateFromPrefab<UIPage>(UILayer.Page, name, lease);
+                    page.Parent = mRoot;
+                    SetUIBase(UILayer.Page, name, page);
+                    foreach (var component in lease.Components)
+                        page.SetComponent(component.Key, component.Value);
 
                     page.OnLoad();
-                    if (callback != null)
-                    {
-                        callback(page, false);
-                    }
+                    callback?.Invoke(page, false);
+                    CompletePendingPresentation(name);
                 });
             }
             catch (Exception e)
@@ -596,17 +637,19 @@ namespace GGFramework.GGUI
                     }
                     return;
                 }
-                //ResourceObject resObject = ResourceSystem.Instance.GetObject(ResourceSystem.Tag.UI, name);
-                ResourceSystem.Instance.ListenObject(name, (ResourceObject resObject) =>
+                AwaitPrefab(name, lease =>
                 {
-                    UIWindow window = Create(UILayer.Window, name, resObject.assetObject) as UIWindow;
-                    //window.Parent = mRoot;
-                    SetUIBase(UILayer.Window, name, window as UIBase);
-                    window.OnLoad();
-                    if (callback != null)
+                    if (lease == null) { callback?.Invoke(null, false); return; }
+                    if (mUITable[UILayer.Window].TryGetValue(name, out var existing))
                     {
-                        callback(window, false);
+                        lease.Dispose();
+                        callback?.Invoke((UIWindow)existing, true);
+                        return;
                     }
+                    var window = CreateFromPrefab<UIWindow>(UILayer.Window, name, lease);
+                    SetUIBase(UILayer.Window, name, window);
+                    window.OnLoad();
+                    callback?.Invoke(window, false);
                 });
             }
             catch (Exception e)
@@ -669,7 +712,7 @@ namespace GGFramework.GGUI
                 {
                     uiActionTable[name] = doPresent;
                 }
-                ResourceSystem.Instance.ReorderDownloadListByAssetName(name);
+                prioritizePrefab?.Invoke(name);
 #endif
                 return false;
             }

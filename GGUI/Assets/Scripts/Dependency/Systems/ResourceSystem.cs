@@ -528,7 +528,10 @@ public class ResourceSystem : Singleton<ResourceSystem>
         }
     }
 
+    public event Action<string, ResourceObject> ObjectPublished;
+
     public void OnObjectLoaded(string name, ResourceObject obj) {
+        ObjectPublished?.Invoke(name, obj);
         if (loadListeners.ContainsKey(name) && loadListeners[name] != null) {
             loadListeners[name](obj);
         }

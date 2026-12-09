@@ -98,6 +98,35 @@ namespace GGUI.Tests.EditMode
         }
 
         [Test]
+        public void DeferredWindowUsesThePrefabSourceAndReturnsViewLeaseOnDestroy()
+        {
+            var prefab = Root("Deferred window template");
+            prefab.AddComponent(RuntimeType("UIWindow"));
+            var resources = Object.FindFirstObjectByType<ResourceSystem>();
+            Component view = null;
+            Call(system, "CreateWindow", "late-window", new Action<Component, bool>((window, existing) =>
+            {
+                Assert.That(existing, Is.False);
+                view = window;
+            }));
+            Assert.That(view, Is.Null);
+
+            resources.SetObject(resources.Group, ResourceSystem.Tag.UI,
+                new ResourceObject("bundle", "late-window", prefab));
+            Assert.That(view, Is.Not.Null);
+
+            int releases = 0;
+            var lease = (IDisposable)Activator.CreateInstance(RuntimeType("UIPrefabLease"),
+                prefab, new Action(() => releases++), null);
+            var own = RuntimeType("UIBase").GetMethod("OwnPrefab", BindingFlags.Instance | BindingFlags.NonPublic);
+            own.Invoke(view, new object[] { lease });
+            owned.Add(view.gameObject);
+            Object.DestroyImmediate(view.gameObject);
+            lease.Dispose();
+            Assert.That(releases, Is.EqualTo(1));
+        }
+
+        [Test]
         public void PrefabPanelsStayWithinTheirLayerAndKeepRelativeDepth()
         {
             var source = Root("Panel prefab"); source.AddComponent(RuntimeType("UIPage"));

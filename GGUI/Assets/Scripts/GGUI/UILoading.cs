@@ -26,8 +26,8 @@ namespace GGFramework.GGUI
 
 #if GGUI_UGUI_PACKAGE
         internal TextAdaptor Text { get; set; } = new TextAdaptor();
-        internal Func<string, GameObject> ResolveEffect { get; set; }
 #endif
+        internal Func<string, GameObject> ResolveEffect { get; set; }
 
         private string hint = null;
         private float hintSwitchTimer = 0.0f;
@@ -119,11 +119,7 @@ namespace GGFramework.GGUI
         public void LoadFX(string fxName)
         {
             //TODO: 加载动画,完成后调用回调函数
-#if GGUI_UGUI_PACKAGE
             var prefab = ResolveEffect?.Invoke(fxName);
-#else
-            var prefab = ResourceSystem.Instance.GetObject(ResourceSystem.Tag.UI, fxName)?.assetObject as GameObject;
-#endif
             if (!prefab)
             {
                 Debug.LogError("此特效资源没有加载！-" + fxName);
