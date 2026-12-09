@@ -247,10 +247,6 @@ classDiagram
 | --- | -------- | -------- |
 | QQ群: | 242500383 | [![GLTOP游戏研发与技术1群](https://pub.idqqimg.com/wpa/images/group.png)](https://qm.qq.com/cgi-bin/qm/qr?k=fy4Z65nE-5Jd1ay8FkJpDc9iPJyW3d38&jump_from=webapi) |
 
-## TODO-List
-
-* 更完整的 Demo 演示
-
 ## 更多资料
 
 * [游戏开发图谱](https://github.com/gonglei007/GameDevMind)
@@ -268,4 +264,4 @@ classDiagram
 
 在 Unity 打开 [UGUI Demo](GGUI/Assets/Demo/UguiDemo.unity) 并进入 Play Mode，体验页面、窗口、模态对话框、加载进度和等待遮罩。接入步骤见 [Layer 管理与导航规则](docs/ui-layer-management.md#ugui-体验与接入)。
 
-[托管包说明](Packaging/README-hosted.md)描述窗口租约、当前实例、关闭与重入、焦点、控件适配及明确未导出的旧接口。`Packaging/export-hosted.mjs <新输出目录>` 从规范源码导出固定 tarball 和逐文件来源清单，不复制另一份维护正文。预览版 `ugui-v0.1.0-preview.4` 已提供 Git 安装入口。Demo 固定使用同一发布提交 `e9fd344`，主大厅与独立场景均使用包内页面栈。可按 [Demo UGUI 指南](https://github.com/gonglei007/GGFramework-Demo/blob/main/documents/ugui-showcase.md)观察实际窗口与导航行为。
+[托管包说明](Packaging/README-hosted.md)描述窗口租约、当前实例、关闭与重入、焦点、控件适配及明确未导出的旧接口。`Packaging/export-hosted.mjs <新输出目录>` 从规范源码导出固定 tarball 和逐文件来源清单，不复制另一份维护正文。预览版 `ugui-v0.1.0-preview.4` 已提供 Git 安装入口。Demo 固定使用同一发布提交 `e9fd344`，主大厅与独立场景均使用包内页面栈。可按 [Demo UGUI 指南](https://github.com/gonglei007/GGFramework-Demo/blob/main/documents/ugui-showcase.md)体验页面导航、页面所属窗口自动关闭、模态框及加载和等待叠层。切页后的异步回调隔离见[代次令牌示例](https://github.com/gonglei007/GGFramework-Demo/blob/main/documents/page-generation-showcase.md)。
