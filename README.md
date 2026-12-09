@@ -2,7 +2,7 @@
 
 Unity 游戏客户端 UI 框架，提供可插拔控件接口、分层管理、栈式页面导航以及窗口、对话框、加载和等待组件，默认使用 NGUI。
 
-[![Unity 6000.3.13f1](https://img.shields.io/badge/Unity-6000.3.13f1-222222?logo=unity)](https://github.com/gonglei007/GGFramework-GGUI/blob/master/GGUI/ProjectSettings/ProjectVersion.txt) [![Core dependency v0.1.1](https://img.shields.io/badge/Core_dependency-v0.1.1-2563eb)](https://github.com/gonglei007/GGFramework-Core/tree/v0.1.1) [![Branch master](https://img.shields.io/badge/Branch-master-64748b)](https://github.com/gonglei007/GGFramework-GGUI/tree/master)
+[![Unity 6000.3.13f1](https://img.shields.io/badge/Unity-6000.3.13f1-222222?logo=unity)](https://github.com/gonglei007/GGFramework-GGUI/blob/main/GGUI/ProjectSettings/ProjectVersion.txt) [![Core dependency v0.1.1](https://img.shields.io/badge/Core_dependency-v0.1.1-2563eb)](https://github.com/gonglei007/GGFramework-Core/tree/v0.1.1) [![Branch main](https://img.shields.io/badge/Branch-main-64748b)](https://github.com/gonglei007/GGFramework-GGUI/tree/main)
 
 ## 项目导航
 
@@ -25,7 +25,7 @@ git clone https://github.com/gonglei007/GGFramework-GGUI.git
 # 在 Unity Hub 中打开 GGFramework-GGUI/GGUI
 ```
 
-用 Unity **6000.3.13f1** 打开 `GGUI` 工程，默认维护分支为 **master**。按宿主已有的 UI 和资源体系选择：
+用 Unity **6000.3.13f1** 打开 `GGUI` 工程，默认维护分支为 **main**。按宿主已有的 UI 和资源体系选择：
 
 ```mermaid
 flowchart TD
