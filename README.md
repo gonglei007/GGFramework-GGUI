@@ -201,7 +201,7 @@ classDiagram
 **本地化与工具**
 
 - `TextAdaptor` 解耦文本系统，`UILabelLocalization` 组件按 key 绑定本地化文本
-- 组件跨对象复制、路径自动绑定、屏幕调试日志 + FPS 计数器、协程工具
+- 组件跨对象复制、路径自动绑定、Unity 诊断日志和协程工具
 
 ## 工程内容
 
@@ -221,7 +221,7 @@ classDiagram
 
 ## 依赖
 
-* **GGFramework.Core** — `Singleton` / `CoroutineUtil` 等基础类的单一源，经 UPM git URL 引用（`#v0.1.1`）；工程内原本地 `Singleton.cs` / `CoroutineUtil.cs` 副本已删除（`Dependency/Utils/` 现仅剩 `GameDebugger`）
+* **GGFramework.Core** — `Singleton` / `CoroutineUtil` 等基础类的单一源，经 UPM git URL 引用（`#v0.1.1`）；UI 与资源诊断使用 Unity 日志
 * **NGUI** — 默认 UI 底层实现依赖的控件系统（位于 `Assets/LocalPackages`）；经 `Abstraction/` 接口层解耦，可替换为 UGUI 等实现
 * **Loxodon Framework** — AssetBundle 资源加载底层（位于 `Assets/LocalPackages`）
 * **SimpleJson** — 轻量 JSON 序列化辅助

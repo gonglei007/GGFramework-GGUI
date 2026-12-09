@@ -424,11 +424,11 @@ public class ResourceSystem : Singleton<ResourceSystem>
             (Exception e) => {
                 if (e != null)
                 {
-                    GameDebugger.sPushLog(e.ToString());
+                    Debug.LogException(e);
                 }
                 else
                 {
-                    GameDebugger.sPushLog("Finish loading tables!");
+                    Debug.Log("Finish loading tables!");
                 }
             });
     }
@@ -623,7 +623,7 @@ public class ResourceSystem : Singleton<ResourceSystem>
     //        state = loadingState[stage];
     //    }
     //    catch (Exception e) {
-    //        GameDebugger.sPushLog(e.ToString());
+    //        Debug.LogException(e);
     //    }
     //    return state;
     //}
@@ -647,7 +647,7 @@ public class ResourceSystem : Singleton<ResourceSystem>
     //    }
     //    catch (Exception e)
     //    {
-    //        GameDebugger.sPushLog(e.ToString());
+    //        Debug.LogException(e);
     //    }
     //}
 

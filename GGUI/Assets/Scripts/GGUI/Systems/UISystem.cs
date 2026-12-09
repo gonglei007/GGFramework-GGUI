@@ -357,7 +357,7 @@ namespace GGFramework.GGUI
 
         public bool CreateFrameworkUIs()
         {
-            GameDebugger.sPushLog("Create Framework UIs");
+            Debug.Log("Create Framework UIs");
             CreateDialog("UIDialog");
             CreateLoading("UILoading");
             CreateWaiting("UIWaiting");

@@ -38,8 +38,8 @@
 ```
 
 > GGUI 框架自身（`GGUI/Assets/Scripts/GGUI/`）依赖一套 `Dependency` 基础库
-> （`ResourceSystem`、`ResourceItem`、`ResourceObject`、`GameDebugger` 等，位于仓库 `GGUI/Assets/Scripts/Dependency/`），请一并拷入工程；它们与实际业务代码（`Demo.cs` 等）位于工程根命名空间，**不带** `GGFramework.*` 前缀。
-> 而 `Singleton` / `CoroutineUtil` 已收敛到 **GGFramework.Core** 单一源（工程内本地副本已删除），需在 `Packages/manifest.json` 添加：`"com.gonglei.ggframework.core": "https://github.com/gonglei007/GGFramework-Core.git#v0.1.1"`（`Dependency.asmdef` 已引用 `GGFramework.Core.Runtime`）。
+> （`ResourceSystem`、`ResourceItem`、`ResourceObject` 等，位于仓库 `GGUI/Assets/Scripts/Dependency/`），请一并拷入工程；它们与实际业务代码（`Demo.cs` 等）位于工程根命名空间，**不带** `GGFramework.*` 前缀。
+> 而 `Singleton` / `CoroutineUtil` 已收敛到 **GGFramework.Core** 单一源（工程内本地副本已删除），需在 `Packages/manifest.json` 添加：`"com.gonglei.ggframework.core": "https://github.com/gonglei007/GGFramework-Core.git#v0.1.1"`（`Dependency.asmdef` 已引用 `GGFramework.Core.Runtime`）。UI 与资源诊断可在 Unity Console 查看。
 
 ---
 
