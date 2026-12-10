@@ -40,6 +40,24 @@ namespace GGUI.Tests.EditMode
             Assert.That(home.gameObject.activeInHierarchy, Is.True);
             yield return WaitForPage(home);
             Assert.That(home.Find("Telemetry card/Orbit chart").GetComponent<Graphic>(), Is.Not.Null);
+            var theme = CheckSkin(home.Find("Telemetry card"), "PanelFrame").texture;
+            Assert.That(CheckSkin(window, "PanelFrame").texture, Is.SameAs(theme));
+            Assert.That(CheckSkin(dialog.Find("Content"), "DialogFrame").texture, Is.SameAs(theme));
+            Assert.That(CheckSkin(waiting.Find("Status"), "DialogFrame").texture, Is.SameAs(theme));
+            Assert.That(CheckArtwork(dialog, "Content/ContainerTitle/ButtonCancel/Close glyph", "CloseGlyph").texture,
+                Is.SameAs(theme));
+            var action = home.Find("Open dialog").GetComponent<Button>();
+            Assert.That(CheckSkin(action.transform, "ButtonNormal").texture, Is.SameAs(theme));
+            Assert.That(action.transition, Is.EqualTo(Selectable.Transition.SpriteSwap));
+            Assert.That(action.spriteState.highlightedSprite.name, Is.EqualTo("ButtonHighlight"));
+            Assert.That(action.spriteState.selectedSprite, Is.SameAs(action.spriteState.highlightedSprite));
+            Assert.That(action.spriteState.pressedSprite.name, Is.EqualTo("ButtonPressed"));
+            action.interactable = false;
+            Assert.That(action.image.overrideSprite.name, Is.EqualTo("ButtonDisabled"));
+            action.interactable = true;
+            var progress = loading.GetComponentInChildren<Slider>(true);
+            Assert.That(CheckSkin(progress.transform, "ProgressTrack").texture, Is.SameAs(theme));
+            Assert.That(CheckSkin(progress.fillRect, "ProgressFill").texture, Is.SameAs(theme));
             Assert.That(window.GetComponent<RectTransform>().anchorMin.x, Is.EqualTo(.57f).Within(.001f));
 
             // Give a Page child a sorting override higher than any framework layer.
@@ -165,6 +183,26 @@ namespace GGUI.Tests.EditMode
 
         private static void Press(Transform owner, string path) =>
             owner.Find(path).GetComponent<Button>().onClick.Invoke();
+
+        private static Sprite CheckArtwork(Transform owner, string path, string spriteName)
+        {
+            var image = owner.Find(path).GetComponent<Image>();
+            Assert.That(image.enabled, Is.True, path);
+            Assert.That(image.sprite, Is.Not.Null, path);
+            Assert.That(image.sprite.name, Is.EqualTo(spriteName));
+            Assert.That(image.raycastTarget, Is.False, path);
+            return image.sprite;
+        }
+
+        private static Sprite CheckSkin(Transform owner, string spriteName)
+        {
+            var image = owner.GetComponent<Image>();
+            Assert.That(image.type, Is.EqualTo(Image.Type.Sliced));
+            Assert.That(image.sprite, Is.Not.Null);
+            Assert.That(image.sprite.name, Is.EqualTo(spriteName));
+            Assert.That(image.sprite.border, Is.Not.EqualTo(Vector4.zero));
+            return image.sprite;
+        }
 
         [Test]
         public void NamedAnimationTemplateIsCopiedToTheTarget()

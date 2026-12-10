@@ -14,6 +14,17 @@ public sealed class UguiDemo : MonoBehaviour
     private static readonly Color Accent = new Color32(101, 229, 208, 255);
     private static readonly Color Muted = new Color32(174, 194, 206, 255);
     private static readonly Color Gold = new Color32(255, 200, 117, 255);
+    [Header("Flight Control theme")]
+    [SerializeField] private Sprite panelFrame;
+    [SerializeField] private Sprite dialogFrame;
+    [SerializeField] private Sprite buttonNormal;
+    [SerializeField] private Sprite buttonHighlight;
+    [SerializeField] private Sprite buttonPressed;
+    [SerializeField] private Sprite buttonDisabled;
+    [SerializeField] private Sprite progressTrack;
+    [SerializeField] private Sprite progressFill;
+    [SerializeField] private Sprite closeGlyph;
+
     private readonly List<UguiDemoPage> pages = new List<UguiDemoPage>();
     private UISystem ui;
     private Font font;
@@ -103,8 +114,8 @@ public sealed class UguiDemo : MonoBehaviour
                 .onClick.AddListener(() => item.action());
         }
 
-        var card = Surface("Telemetry card", page, Panel, new Vector2(.53f, .15f), new Vector2(.93f, .73f));
-        Surface("Card rule", card, tint, new Vector2(0, .98f), Vector2.one);
+        var card = Rect("Telemetry card", page, new Vector2(.53f, .15f), new Vector2(.93f, .73f));
+        Skin(card, panelFrame, Panel).raycastTarget = false;
         Label("Card title", card, name == "Log" ? "SIGNAL HISTORY" : "ORBITAL TELEMETRY", 14,
             new Vector2(.08f, .83f), new Vector2(.94f, .96f), TextAnchor.MiddleLeft, tint);
         var chart = Rect("Orbit chart", card, new Vector2(.08f, .24f), new Vector2(.92f, .81f))
@@ -156,10 +167,9 @@ public sealed class UguiDemo : MonoBehaviour
     {
         var source = Rect("Inventory", parent, new Vector2(.57f, .32f), new Vector2(.93f, .76f));
         source.gameObject.AddComponent<UIWindow>();
-        source.gameObject.AddComponent<Image>().color = Panel;
+        Skin(source, panelFrame, Panel);
         var view = ui.Create(UISystem.UILayer.Window, "Inventory", source.gameObject);
         ui.SetUIBase(UISystem.UILayer.Window, "Inventory", view);
-        Surface("Window rule", view.transform, Gold, new Vector2(0, .97f), Vector2.one);
         Label("Title", view.transform, "Equipment manifest", 24, new Vector2(.07f, .68f), new Vector2(.93f, .94f),
             TextAnchor.MiddleLeft);
         Label("Window note", view.transform, "Beacon and survey kit ready.\nThis window closes when the page leaves.",
@@ -174,11 +184,11 @@ public sealed class UguiDemo : MonoBehaviour
         var mask = Rect("Mask", root, Vector2.zero, Vector2.one);
         mask.gameObject.AddComponent<Image>().color = new Color32(0, 0, 0, 185);
         var content = Rect("Content", root, new Vector2(.22f, .24f), new Vector2(.78f, .76f));
-        content.gameObject.AddComponent<Image>().color = Panel;
-        Surface("Dialog rule", content, Accent, new Vector2(0, .985f), Vector2.one);
+        Skin(content, dialogFrame, Panel);
         var title = Rect("ContainerTitle", content, new Vector2(.05f, .71f), new Vector2(.95f, .94f));
         Label("Label", title, "", 25, Vector2.zero, new Vector2(.82f, 1), TextAnchor.MiddleLeft);
-        Button("ButtonCancel", title, "×", new Vector2(.85f, 0), Vector2.one);
+        var cancel = Button("ButtonCancel", title, "", new Vector2(.85f, 0), Vector2.one, Panel);
+        Artwork("Close glyph", cancel.transform, closeGlyph, new Vector2(.2f, .2f), new Vector2(.8f, .8f));
         var body = Rect("ContainerContent", content, new Vector2(.07f, .33f), new Vector2(.93f, .68f));
         Label("Label", body, "", 18, Vector2.zero, Vector2.one, TextAnchor.MiddleLeft, Muted);
         var buttons = Rect("ContainerButtons", content, new Vector2(.12f, .08f), new Vector2(.88f, .29f));
@@ -209,8 +219,11 @@ public sealed class UguiDemo : MonoBehaviour
         content.gameObject.AddComponent<Image>().color = Background;
         var info = Label("Progress label", content, "Loading", 28, new Vector2(.2f, .52f), new Vector2(.8f, .68f));
         var bar = Rect("Progress", content, new Vector2(.24f, .43f), new Vector2(.76f, .47f));
-        bar.gameObject.AddComponent<Image>().color = Panel;
-        var fill = Surface("Fill", bar, Accent, Vector2.zero, Vector2.one);
+        Skin(bar, progressTrack, Panel).raycastTarget = false;
+        var fill = Rect("Fill", bar, Vector2.zero, Vector2.one);
+        fill.offsetMin = new Vector2(3, 3);
+        fill.offsetMax = new Vector2(-3, -3);
+        Skin(fill, progressFill, Accent).raycastTarget = false;
         var slider = bar.gameObject.AddComponent<Slider>();
         slider.fillRect = fill;
         slider.interactable = false;
@@ -226,7 +239,10 @@ public sealed class UguiDemo : MonoBehaviour
         var root = Rect("UIWaiting", parent, Vector2.zero, Vector2.one);
         root.gameObject.AddComponent<Image>().color = new Color32(0, 0, 0, 185);
         var waiting = root.gameObject.AddComponent<UIWaiting>();
-        waiting.view = Label("Status", root, "Waiting…", 28, new Vector2(.2f, .42f), new Vector2(.8f, .58f)).gameObject;
+        var card = Rect("Status", root, new Vector2(.32f, .4f), new Vector2(.68f, .6f));
+        Skin(card, dialogFrame, Panel).raycastTarget = false;
+        waiting.view = card.gameObject;
+        Label("Label", card, "Waiting…", 28, Vector2.zero, Vector2.one);
         waiting.delay = .15f;
         return waiting;
     }
@@ -289,6 +305,30 @@ public sealed class UguiDemo : MonoBehaviour
         return rect;
     }
 
+    private static void Artwork(string name, Transform parent, Sprite sprite, Vector2 min, Vector2 max)
+    {
+        var image = Rect(name, parent, min, max).gameObject.AddComponent<Image>();
+        image.sprite = sprite;
+        image.preserveAspect = true;
+        image.raycastTarget = false;
+        image.enabled = sprite != null;
+    }
+
+    private static Image Skin(RectTransform rect, Sprite sprite, Color fallback)
+    {
+        var image = rect.gameObject.AddComponent<Image>();
+        if (sprite)
+        {
+            image.sprite = sprite;
+            image.type = Image.Type.Sliced;
+        }
+        else
+        {
+            image.color = fallback;
+        }
+        return image;
+    }
+
     private Text Label(string name, Transform parent, string value, int size, Vector2 min, Vector2 max,
         TextAnchor alignment = TextAnchor.MiddleCenter, Color? color = null)
     {
@@ -305,13 +345,19 @@ public sealed class UguiDemo : MonoBehaviour
     private Button Button(string name, Transform parent, string caption, Vector2 min, Vector2 max, Color? fill = null)
     {
         var rect = Rect(name, parent, min, max);
-        var image = rect.gameObject.AddComponent<Image>();
-        image.color = fill ?? Accent;
+        var fillColor = fill ?? Accent;
+        var image = Skin(rect, buttonNormal, fillColor);
+        image.color = fillColor == Panel && buttonNormal ? new Color32(44, 68, 87, 255) : fillColor;
         var button = rect.gameObject.AddComponent<Button>();
         button.targetGraphic = image;
-        var fillColor = image.color;
-        Surface("Button edge", rect, fillColor == Panel ? Accent : Background,
-            Vector2.zero, new Vector2(.012f, 1));
+        button.transition = Selectable.Transition.SpriteSwap;
+        button.spriteState = new SpriteState
+        {
+            highlightedSprite = buttonHighlight,
+            selectedSprite = buttonHighlight,
+            pressedSprite = buttonPressed,
+            disabledSprite = buttonDisabled
+        };
         Label("Label", rect, caption, 18, new Vector2(.06f, 0), new Vector2(.94f, 1),
             TextAnchor.MiddleCenter, fillColor == Panel ? Color.white : Background);
         return button;
