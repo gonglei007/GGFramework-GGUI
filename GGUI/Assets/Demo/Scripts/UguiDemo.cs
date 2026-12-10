@@ -195,7 +195,8 @@ public sealed class UguiDemo : MonoBehaviour
             ((RectTransform)button.transform).sizeDelta = new Vector2(120, 42);
             button.gameObject.AddComponent<LayoutElement>().preferredWidth = 120;
         }
-        var dialog = root.gameObject.AddComponent<UIDialog>();
+        var dialog = root.gameObject.AddComponent<UguiDemoDialog>();
+        dialog.animatedContent = content;
         dialog.yesButtonLabel = yes.transform.Find("Label").gameObject;
         dialog.noButtonLabel = no.transform.Find("Label").gameObject;
         return dialog;

@@ -57,6 +57,11 @@ namespace GGUI.Tests.EditMode
             Assert.That(window.gameObject.activeInHierarchy, Is.True);
             Press(home, "Open dialog");
             Assert.That(dialog.gameObject.activeInHierarchy, Is.True);
+            var dialogGroup = dialog.GetComponent<CanvasGroup>();
+            var dialogContent = dialog.Find("Content");
+            Assert.That(dialogGroup.alpha, Is.LessThan(1));
+            Assert.That(dialogGroup.blocksRaycasts, Is.True);
+            Assert.That(dialogContent.localScale.x, Is.LessThan(1));
             var scope = dialog.GetComponent("ModalFocusScope");
             Assert.That(scope, Is.Not.Null);
             yield return null;
@@ -76,8 +81,13 @@ namespace GGUI.Tests.EditMode
             Press(dialog, "Content/ContainerButtons/ButtonYes");
             Assert.That(home.Find("Status").GetComponent<Text>().text, Does.EndWith("Yes"));
             Press(home, "Open info dialog");
+            Assert.That(dialogGroup.alpha, Is.LessThan(1), "Opening again starts a new entrance.");
             Assert.That(dialog.Find("Content/ContainerButtons/ButtonNo").gameObject.activeSelf, Is.False);
             Assert.That(dialog.Find("Content/ContainerButtons/ButtonYes/Label").GetComponent<Text>().text, Is.EqualTo("Got it"));
+            float deadline = Time.realtimeSinceStartup + 3;
+            while (dialogGroup.alpha < 1 && Time.realtimeSinceStartup < deadline) yield return null;
+            Assert.That(dialogGroup.alpha, Is.EqualTo(1));
+            Assert.That(dialogContent.localScale, Is.EqualTo(Vector3.one));
             Press(dialog, "Content/ContainerButtons/ButtonYes");
             Assert.That(home.Find("Status").GetComponent<Text>().text, Is.EqualTo("Notice result: Yes"));
             Press(home, "Open dialog");

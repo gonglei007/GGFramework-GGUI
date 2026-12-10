@@ -270,6 +270,6 @@ classDiagram
 
 ## 发布的 UGUI 包与本地导出
 
-在 Unity 打开 [UGUI Demo](GGUI/Assets/Demo/UguiDemo.unity) 并进入 Play Mode。Flight control 示例提供三层页面、滑入滑出与淡入淡出、确认和通知对话框、页面所属窗口，以及加载与等待遮罩。点击 **Motion: Slide** 可循环比较三种过渡。接入步骤见 [Layer 管理与导航规则](docs/ui-layer-management.md#ugui-体验与接入)。
+在 Unity 打开 [UGUI Demo](GGUI/Assets/Demo/UguiDemo.unity) 并进入 Play Mode。Flight control 示例提供三层页面、页面所属窗口，以及加载与等待遮罩。点击 **Motion: Slide** 可比较滑动、淡入淡出和即时页面切换。点击 **Open dialog** 或 **Open info dialog** 可看到遮罩淡入和对话框缩放弹出。接入步骤见 [Layer 管理与导航规则](docs/ui-layer-management.md#ugui-体验与接入)。
 
 [托管包说明](Packaging/README-hosted.md)描述窗口租约、当前实例、关闭与重入、焦点、控件适配及明确未导出的旧接口。`Packaging/export-hosted.mjs <新输出目录>` 从规范源码导出固定 tarball 和逐文件来源清单，不复制另一份维护正文。预览版 `ugui-v0.1.0-preview.4` 已提供 Git 安装入口。Demo 固定使用同一发布提交 `e9fd344`，主大厅与独立场景均使用包内页面栈。可按 [Demo UGUI 指南](https://github.com/gonglei007/GGFramework-Demo/blob/main/documents/ugui-showcase.md)体验页面导航、页面所属窗口自动关闭、模态框及加载和等待叠层。切页后的异步回调隔离见[代次令牌示例](https://github.com/gonglei007/GGFramework-Demo/blob/main/documents/page-generation-showcase.md)。
