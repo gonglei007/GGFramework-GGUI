@@ -71,9 +71,14 @@ flowchart LR
 
 ## UGUI 体验与接入
 
-在 Unity 打开 `GGUI/Assets/Demo/UguiDemo.unity` 并进入 Play Mode。先打开页面所属窗口，
-再切换到详情页，观察窗口随首页关闭。返回首页后可体验对话框的按钮、Tab 和 Escape，
-以及模拟加载进度和延时等待遮罩。此场景使用 UGUI 控件，预制体样例在场景内构建。
+在 Unity 打开 `GGUI/Assets/Demo/UguiDemo.unity` 并进入 Play Mode。
+
+1. 在 **Flight control** 打开 **Open local window**，再点 **Switch to details**。装备窗口随离开的页面关闭。
+2. 从 **Mission details** 打开 **Flight log**。依次返回详情和首页，观察页面栈恢复顺序。
+3. 在首页用 **Motion** 比较 **Slide**（位移与淡入淡出）、**Fade**（仅淡入淡出）和 **Instant**。离场时页面停止接收输入，退场动画结束后隐藏。
+4. **Open dialog** 提供 Send、Hold 和关闭按钮。Tab／Shift+Tab 循环移动焦点，Escape 取消，金色描边跟随焦点。**Open info dialog** 展示单按钮布局。回到首页可体验加载进度和延时等待遮罩。
+
+示例在场景内构建 UGUI 预制体和轨道图形。样例脚本 `UguiDemoPage` 在 `UIPage.OnShowed` 驱动进场动画，在 `OnPreHide` 完成退场后回调框架。动画使用不受 `timeScale` 影响的时间。
 
 使用 `UISystem` 时，将 `UIRoot` 标签放在 Canvas 节点或其子节点上，
 并在 `UISystem.Awake` 前注入 `UGUIImplementation`。后端初始化和 Layer 挂载使用同一个根。
@@ -105,5 +110,5 @@ Demo 使用 Unity 的旧输入管理器。仅使用新 Input System 的项目可
 超过 100 个未激活 Panel、大 Widget 深度的命中顺序、刷新与已有分组、页面附属窗口清理、全局窗口保留、重复导航、
 回退到已有页面，以及 Canvas 排序、继承和 sibling 调整下的模态输入。
 在空场景中运行 Test Runner 的 EditMode 测试。`UguiDemoTests` 会进入 Play Mode，
-运行实际 Demo 场景并验证导航、对话框、Canvas 越层、进度和等待遮罩。
+运行实际 Demo 场景并验证三层导航、三种过渡、对话框焦点和按钮布局、Canvas 越层、进度及等待遮罩。
 这些用例不加载 AssetBundle 或访问网络。

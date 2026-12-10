@@ -39,8 +39,16 @@ flowchart TD
 | 接入方式 | 适用场景 | 第一步与预期结果 |
 | --- | --- | --- |
 | NGUI + `UISystem` | 已有 NGUI、资源加载和页面栈 | 按[接入指南](documents/quickstart.md)准备 `UIRoot` 与框架 UI，播放 [NGUI 场景](GGUI/Assets/Demo/Demo.unity)观察页面与窗口。 |
-| UGUI + `UISystem` | 使用 Canvas，希望由 `UISystem` 管理页面栈和分层 | [安装已发布 UGUI 包](Packaging/README-hosted.md#install)，也可播放 [UGUI 场景](GGUI/Assets/Demo/UguiDemo.unity)，从首页打开窗口再切页，观察窗口随首页关闭。[接入步骤](docs/ui-layer-management.md#ugui-体验与接入) |
+| UGUI + `UISystem` | 使用 Canvas，希望由 `UISystem` 管理页面栈和分层 | [安装已发布 UGUI 包](Packaging/README-hosted.md#install)，也可播放 [UGUI 场景](GGUI/Assets/Demo/UguiDemo.unity)，体验三层页面导航、不同过渡和模态焦点。[接入步骤](docs/ui-layer-management.md#ugui-体验与接入) |
 | Hosted `UIHost` | Canvas、层级与窗口实例由项目创建，希望托管窗口替换、释放和焦点 | [安装已发布 UGUI 包](Packaging/README-hosted.md#install)并注册已有层，打开窗口，再关闭租约，观察窗口实例被释放。 |
+
+### UGUI Sample 截图
+
+![Flight Control 首页，左侧是窗口、对话框和页面入口，右侧是轨道遥测卡片与过渡切换按钮](docs/images/ggui-flight-control.png)
+
+首页可通过 **Motion** 切换滑动、淡入淡出和即时模式。以下画面截自独立 UGUI 包宿主的 Windows Player。 [任务详情页](docs/images/ggui-mission-details.png)
+
+![确认对话框显示 Send 和 Hold 按钮，金色描边标识当前键盘焦点](docs/images/ggui-confirmation.png)
 
 ## 简介
 
@@ -262,6 +270,6 @@ classDiagram
 
 ## 发布的 UGUI 包与本地导出
 
-在 Unity 打开 [UGUI Demo](GGUI/Assets/Demo/UguiDemo.unity) 并进入 Play Mode，体验页面、窗口、模态对话框、加载进度和等待遮罩。接入步骤见 [Layer 管理与导航规则](docs/ui-layer-management.md#ugui-体验与接入)。
+在 Unity 打开 [UGUI Demo](GGUI/Assets/Demo/UguiDemo.unity) 并进入 Play Mode。Flight control 示例提供三层页面、滑入滑出与淡入淡出、确认和通知对话框、页面所属窗口，以及加载与等待遮罩。点击 **Motion: Slide** 可循环比较三种过渡。接入步骤见 [Layer 管理与导航规则](docs/ui-layer-management.md#ugui-体验与接入)。
 
 [托管包说明](Packaging/README-hosted.md)描述窗口租约、当前实例、关闭与重入、焦点、控件适配及明确未导出的旧接口。`Packaging/export-hosted.mjs <新输出目录>` 从规范源码导出固定 tarball 和逐文件来源清单，不复制另一份维护正文。预览版 `ugui-v0.1.0-preview.4` 已提供 Git 安装入口。Demo 固定使用同一发布提交 `e9fd344`，主大厅与独立场景均使用包内页面栈。可按 [Demo UGUI 指南](https://github.com/gonglei007/GGFramework-Demo/blob/main/documents/ugui-showcase.md)体验页面导航、页面所属窗口自动关闭、模态框及加载和等待叠层。切页后的异步回调隔离见[代次令牌示例](https://github.com/gonglei007/GGFramework-Demo/blob/main/documents/page-generation-showcase.md)。

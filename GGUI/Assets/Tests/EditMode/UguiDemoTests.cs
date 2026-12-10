@@ -3,6 +3,7 @@ using System.Reflection;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
@@ -30,12 +31,15 @@ namespace GGUI.Tests.EditMode
             var page = root.Find("Page");
             var home = page.Find("Home(Clone)");
             var details = page.Find("Details(Clone)");
+            var log = page.Find("Log(Clone)");
             var window = root.Find("Window/Inventory(Clone)");
             var dialog = root.Find("Dialog/UIDialog(Clone)");
             var loading = root.Find("Loading/UILoading(Clone)");
             var waiting = root.Find("Waiting/UIWaiting(Clone)");
             Assert.That(root.GetComponent<Canvas>(), Is.Not.Null);
             Assert.That(home.gameObject.activeInHierarchy, Is.True);
+            yield return WaitForPage(home);
+            Assert.That(home.Find("Telemetry card/Orbit chart").GetComponent<Graphic>(), Is.Not.Null);
             Assert.That(window.GetComponent<RectTransform>().anchorMin.x, Is.EqualTo(.57f).Within(.001f));
 
             // Give a Page child a sorting override higher than any framework layer.
@@ -43,7 +47,7 @@ namespace GGUI.Tests.EditMode
             nested.transform.SetParent(home, false);
             nested.overrideSorting = true;
             nested.sortingOrder = 30000;
-            var systemType = home.GetComponent("UIPage").GetType().Assembly.GetType("GGFramework.GGUI.UISystem");
+            var systemType = home.GetComponent("UguiDemoPage").GetType().BaseType.Assembly.GetType("GGFramework.GGUI.UISystem");
             var system = Object.FindFirstObjectByType(systemType);
             var pageLayer = System.Enum.Parse(systemType.GetNestedType("UILayer"), "Page");
             systemType.GetMethod("RefreshLayerOrder").Invoke(system, new[] { pageLayer });
@@ -55,22 +59,61 @@ namespace GGUI.Tests.EditMode
             Assert.That(dialog.gameObject.activeInHierarchy, Is.True);
             var scope = dialog.GetComponent("ModalFocusScope");
             Assert.That(scope, Is.Not.Null);
-            Assert.That((bool)scope.GetType().GetMethod("Handle", BindingFlags.Public | BindingFlags.Static)
-                .Invoke(null, new object[] { KeyCode.Escape, false }), Is.True);
+            yield return null;
+            var selected = EventSystem.current.currentSelectedGameObject;
+            var focus = selected.transform.Find("Keyboard focus");
+            Assert.That(focus, Is.Not.Null);
+            Assert.That(focus.GetComponent<Graphic>().raycastTarget, Is.False);
+            var handle = scope.GetType().GetMethod("Handle", BindingFlags.Public | BindingFlags.Static);
+            Assert.That((bool)handle.Invoke(null, new object[] { KeyCode.Tab, false }), Is.True);
+            yield return null;
+            Assert.That(EventSystem.current.currentSelectedGameObject, Is.Not.EqualTo(selected));
+            Assert.That((bool)handle.Invoke(null, new object[] { KeyCode.Escape, false }), Is.True);
             Assert.That(dialog.gameObject.activeInHierarchy, Is.False);
             Assert.That(home.Find("Status").GetComponent<Text>().text, Does.EndWith("Cancel"));
 
             Press(home, "Open dialog");
             Press(dialog, "Content/ContainerButtons/ButtonYes");
             Assert.That(home.Find("Status").GetComponent<Text>().text, Does.EndWith("Yes"));
+            Press(home, "Open info dialog");
+            Assert.That(dialog.Find("Content/ContainerButtons/ButtonNo").gameObject.activeSelf, Is.False);
+            Assert.That(dialog.Find("Content/ContainerButtons/ButtonYes/Label").GetComponent<Text>().text, Is.EqualTo("Got it"));
+            Press(dialog, "Content/ContainerButtons/ButtonYes");
+            Assert.That(home.Find("Status").GetComponent<Text>().text, Is.EqualTo("Notice result: Yes"));
             Press(home, "Open dialog");
             systemType.GetMethod("PresentPage").Invoke(system, new object[] { "Details", true, null });
-            Assert.That(home.gameObject.activeInHierarchy, Is.False);
+            Assert.That(home.gameObject.activeInHierarchy, Is.True, "The source stays visible through its exit.");
+            Assert.That(home.GetComponent<CanvasGroup>().blocksRaycasts, Is.False);
             Assert.That(window.gameObject.activeInHierarchy, Is.False);
             Assert.That(dialog.gameObject.activeInHierarchy, Is.False);
             Assert.That(details.gameObject.activeInHierarchy, Is.True);
+            Assert.That(details.GetComponent<RectTransform>().anchoredPosition.x, Is.GreaterThan(0));
+            Assert.That(details.GetComponent<CanvasGroup>().blocksRaycasts, Is.False);
+            yield return WaitForPage(details);
+            Assert.That(home.gameObject.activeInHierarchy, Is.False);
+
+            Press(details, "Open flight log");
+            yield return WaitForPage(log);
+            Press(log, "Back to details");
+            yield return WaitForPage(details);
             Press(details, "Back to home");
-            Assert.That(home.gameObject.activeInHierarchy, Is.True);
+            yield return WaitForPage(home);
+
+            Press(home, "Cycle transition");
+            Press(home, "Switch to details");
+            Assert.That(details.GetComponent<RectTransform>().anchoredPosition.x, Is.EqualTo(0));
+            Assert.That(details.GetComponent<CanvasGroup>().alpha, Is.LessThan(1));
+            yield return WaitForPage(details);
+            Press(details, "Back to home");
+            yield return WaitForPage(home);
+            Press(home, "Cycle transition");
+            EventSystem.current.SetSelectedGameObject(home.Find("Switch to details").gameObject);
+            Press(home, "Switch to details");
+            Assert.That(home.gameObject.activeInHierarchy, Is.False);
+            Assert.That(details.GetComponent<CanvasGroup>().blocksRaycasts, Is.True);
+            Assert.That(EventSystem.current.currentSelectedGameObject.transform.IsChildOf(details), Is.True);
+            Press(details, "Back to home");
+            Assert.That(home.GetComponent<CanvasGroup>().blocksRaycasts, Is.True);
 
             Press(home, "Show loading");
             Assert.That(loading.gameObject.activeInHierarchy, Is.True);
@@ -98,6 +141,16 @@ namespace GGUI.Tests.EditMode
                 if (demo.IsValid() && demo.isLoaded) EditorSceneManager.CloseScene(demo, true);
             }
             if (previous.IsValid() && previous.isLoaded) SceneManager.SetActiveScene(previous);
+        }
+
+        private static IEnumerator WaitForPage(Transform page)
+        {
+            var group = page.GetComponent<CanvasGroup>();
+            float deadline = Time.realtimeSinceStartup + 3;
+            while (!group.blocksRaycasts && Time.realtimeSinceStartup < deadline) yield return null;
+            Assert.That(group.blocksRaycasts, Is.True);
+            Assert.That(group.interactable, Is.True);
+            Assert.That(group.alpha, Is.EqualTo(1));
         }
 
         private static void Press(Transform owner, string path) =>
