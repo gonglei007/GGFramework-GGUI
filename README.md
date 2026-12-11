@@ -274,6 +274,8 @@ classDiagram
 
 在 Unity 打开 [UGUI Demo](GGUI/Assets/Demo/UguiDemo.unity) 并进入 Play Mode。Flight control 示例提供三层页面、页面所属窗口，以及加载与等待遮罩。点击 **Motion: Slide** 可比较滑动、淡入淡出和即时页面切换。点击 **Open dialog** 或 **Open info dialog** 可看到遮罩淡入和对话框缩放弹出。接入步骤见 [Layer 管理与导航规则](docs/ui-layer-management.md#ugui-体验与接入)。
 
+首页、任务详情、飞行日志、装备窗口和对话框共用一张透明图集，内含轨道卫星、遥测信号、装备箱和信标四个 Sprite。可在 Unity 的 Sprite Editor 查看切片边界。 [Flight Control 图集](GGUI/Assets/Demo/Art/FlightControlAtlas.png)
+
 **Flight Control UI 主题**提供面板、弹窗、按钮的普通／高亮／按下／禁用状态、进度条轨道和填充，以及关闭图标。边框与底板使用九宫格切片。复用时可在 Unity 的 Sprite Editor 查看 Border，将对应 Sprite 赋给 UGUI Image 并设置为 **Sliced**；按钮状态在 Button 的 **Sprite Swap** 中配置。 [UI 主题图集](GGUI/Assets/Demo/Art/FlightControlThemeAtlas.png)
 
 [托管包说明](Packaging/README-hosted.md)描述窗口租约、当前实例、关闭与重入、焦点、控件适配及明确未导出的旧接口。`Packaging/export-hosted.mjs <新输出目录>` 从规范源码导出固定 tarball 和逐文件来源清单，不复制另一份维护正文。预览版 `ugui-v0.1.0-preview.4` 已提供 Git 安装入口。Demo 固定使用同一发布提交 `e9fd344`，主大厅与独立场景均使用包内页面栈。可按 [Demo UGUI 指南](https://github.com/gonglei007/GGFramework-Demo/blob/main/documents/ugui-showcase.md)体验页面导航、页面所属窗口自动关闭、模态框及加载和等待叠层。切页后的异步回调隔离见[代次令牌示例](https://github.com/gonglei007/GGFramework-Demo/blob/main/documents/page-generation-showcase.md)。

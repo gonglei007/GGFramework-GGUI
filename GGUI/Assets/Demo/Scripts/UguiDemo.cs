@@ -14,6 +14,11 @@ public sealed class UguiDemo : MonoBehaviour
     private static readonly Color Accent = new Color32(101, 229, 208, 255);
     private static readonly Color Muted = new Color32(174, 194, 206, 255);
     private static readonly Color Gold = new Color32(255, 200, 117, 255);
+    [SerializeField] private Sprite orbitalSurvey;
+    [SerializeField] private Sprite flightSignal;
+    [SerializeField] private Sprite equipmentCase;
+    [SerializeField] private Sprite surveyBeacon;
+
     [Header("Flight Control theme")]
     [SerializeField] private Sprite panelFrame;
     [SerializeField] private Sprite dialogFrame;
@@ -58,7 +63,7 @@ public sealed class UguiDemo : MonoBehaviour
         templates.SetActive(false);
         templates.transform.SetParent(transform, false);
         var home = RegisterPage(templates.transform, "Home", "Flight control", "GGUI / UGUI SAMPLE", Accent,
-            "Open the window, then switch pages.", new[] {
+            "Open the window, then switch pages.", orbitalSurvey, new[] {
                 ("Open local window", (Action)(() => ui.ShowWindow("Inventory"))),
                 ("Open dialog", (Action)OpenDialog),
                 ("Open info dialog", (Action)OpenInfoDialog),
@@ -74,12 +79,12 @@ public sealed class UguiDemo : MonoBehaviour
         motionButton.onClick.AddListener(CycleTransition);
 
         RegisterPage(templates.transform, "Details", "Mission details", "FLIGHT CONTROL / DETAILS", Gold,
-            "Open the log to add a third page to the stack.", new[] {
+            "Open the log to add a third page to the stack.", surveyBeacon, new[] {
                 ("Open flight log", (Action)(() => ui.PresentPage("Log"))),
                 ("Back to home", (Action)(() => ui.DismissPage()))
             });
         RegisterPage(templates.transform, "Log", "Flight log", "FLIGHT CONTROL / DETAILS / LOG", Accent,
-            "Back returns to Details first.", new[] {
+            "Back returns to Details first.", flightSignal, new[] {
                 ("Back to details", (Action)(() => ui.DismissPage()))
             });
         RegisterWindow(templates.transform);
@@ -89,7 +94,7 @@ public sealed class UguiDemo : MonoBehaviour
     }
 
     private Transform RegisterPage(Transform parent, string name, string title, string breadcrumb,
-        Color tint, string note, (string label, Action action)[] actions)
+        Color tint, string note, Sprite artwork, (string label, Action action)[] actions)
     {
         var source = Rect(name, parent, Vector2.zero, Vector2.one);
         source.gameObject.AddComponent<UguiDemoPage>();
@@ -118,10 +123,11 @@ public sealed class UguiDemo : MonoBehaviour
         Skin(card, panelFrame, Panel).raycastTarget = false;
         Label("Card title", card, name == "Log" ? "SIGNAL HISTORY" : "ORBITAL TELEMETRY", 14,
             new Vector2(.08f, .83f), new Vector2(.94f, .96f), TextAnchor.MiddleLeft, tint);
-        var chart = Rect("Orbit chart", card, new Vector2(.08f, .24f), new Vector2(.92f, .81f))
+        var chart = Rect("Orbit chart", card, new Vector2(.07f, .26f), new Vector2(.6f, .78f))
             .gameObject.AddComponent<UguiDemoChart>();
         chart.color = tint;
         chart.raycastTarget = false;
+        Artwork("Telemetry artwork", card, artwork, new Vector2(.61f, .25f), new Vector2(.94f, .81f));
         Label("Card note", card, note, 15, new Vector2(.08f, .06f), new Vector2(.92f, .24f),
             TextAnchor.MiddleLeft, Muted);
         return page;
@@ -172,8 +178,9 @@ public sealed class UguiDemo : MonoBehaviour
         ui.SetUIBase(UISystem.UILayer.Window, "Inventory", view);
         Label("Title", view.transform, "Equipment manifest", 24, new Vector2(.07f, .68f), new Vector2(.93f, .94f),
             TextAnchor.MiddleLeft);
-        Label("Window note", view.transform, "Beacon and survey kit ready.\nThis window closes when the page leaves.",
-            16, new Vector2(.07f, .35f), new Vector2(.93f, .67f), TextAnchor.MiddleLeft, Muted);
+        Label("Window note", view.transform, "Survey kit ready.\nCloses when you leave this page.",
+            16, new Vector2(.07f, .35f), new Vector2(.67f, .67f), TextAnchor.MiddleLeft, Muted);
+        Artwork("Equipment artwork", view.transform, equipmentCase, new Vector2(.68f, .32f), new Vector2(.94f, .69f));
         Button("Close window", view.transform, "Close", new Vector2(.20f, .10f), new Vector2(.80f, .31f))
             .onClick.AddListener(() => ui.HideWindow("Inventory"));
     }
@@ -186,7 +193,8 @@ public sealed class UguiDemo : MonoBehaviour
         var content = Rect("Content", root, new Vector2(.22f, .24f), new Vector2(.78f, .76f));
         Skin(content, dialogFrame, Panel);
         var title = Rect("ContainerTitle", content, new Vector2(.05f, .71f), new Vector2(.95f, .94f));
-        Label("Label", title, "", 25, Vector2.zero, new Vector2(.82f, 1), TextAnchor.MiddleLeft);
+        Artwork("Beacon artwork", title, surveyBeacon, new Vector2(0, .08f), new Vector2(.12f, .92f));
+        Label("Label", title, "", 25, new Vector2(.14f, 0), new Vector2(.82f, 1), TextAnchor.MiddleLeft);
         var cancel = Button("ButtonCancel", title, "", new Vector2(.85f, 0), Vector2.one, Panel);
         Artwork("Close glyph", cancel.transform, closeGlyph, new Vector2(.2f, .2f), new Vector2(.8f, .8f));
         var body = Rect("ContainerContent", content, new Vector2(.07f, .33f), new Vector2(.93f, .68f));

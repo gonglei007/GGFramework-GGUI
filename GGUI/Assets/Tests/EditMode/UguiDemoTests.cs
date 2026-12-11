@@ -40,6 +40,11 @@ namespace GGUI.Tests.EditMode
             Assert.That(home.gameObject.activeInHierarchy, Is.True);
             yield return WaitForPage(home);
             Assert.That(home.Find("Telemetry card/Orbit chart").GetComponent<Graphic>(), Is.Not.Null);
+            var atlas = CheckArtwork(home, "Telemetry card/Telemetry artwork", "OrbitalSurvey").texture;
+            Assert.That(CheckArtwork(details, "Telemetry card/Telemetry artwork", "SurveyBeacon").texture, Is.SameAs(atlas));
+            Assert.That(CheckArtwork(log, "Telemetry card/Telemetry artwork", "FlightSignal").texture, Is.SameAs(atlas));
+            Assert.That(CheckArtwork(window, "Equipment artwork", "EquipmentCase").texture, Is.SameAs(atlas));
+            Assert.That(CheckArtwork(dialog, "Content/ContainerTitle/Beacon artwork", "SurveyBeacon").texture, Is.SameAs(atlas));
             var theme = CheckSkin(home.Find("Telemetry card"), "PanelFrame").texture;
             Assert.That(CheckSkin(window, "PanelFrame").texture, Is.SameAs(theme));
             Assert.That(CheckSkin(dialog.Find("Content"), "DialogFrame").texture, Is.SameAs(theme));
