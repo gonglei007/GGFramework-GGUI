@@ -44,11 +44,13 @@ flowchart TD
 
 ### UGUI Sample 截图
 
-![Flight Control 首页，左侧是窗口、对话框和页面入口，右侧是轨道遥测卡片与过渡切换按钮](docs/images/ggui-flight-control.png)
+以下画面截自 GGUI `main` 的 Windows x64 Player（`a283063`），展示 Flight Control UI 主题。
 
-首页可通过 **Motion** 切换滑动、淡入淡出和即时模式。以下画面截自独立 UGUI 包宿主的 Windows Player。 [任务详情页](docs/images/ggui-mission-details.png)
+![Flight Control 首页，展示主题按钮、轨道遥测面板和 Motion 切换入口](docs/images/ggui-flight-control.png)
 
-![确认对话框显示 Send 和 Hold 按钮，金色描边标识当前键盘焦点](docs/images/ggui-confirmation.png)
+![确认对话框，展示主题边框、Send 和 Hold 按钮及金色键盘焦点](docs/images/ggui-confirmation.png)
+
+![加载界面，展示九宫格进度条的轨道和填充](docs/images/ggui-loading-progress.png)
 
 ## 简介
 
