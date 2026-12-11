@@ -44,11 +44,15 @@ flowchart TD
 
 ### UGUI Sample 截图
 
-以下画面截自 GGUI `main` 的 Windows x64 Player（`a283063`），展示 Flight Control UI 主题。
+首页、飞行日志、装备窗口和确认弹窗截自 GGUI `main` 的 Windows x64 Player（`a23574d`），展示 Flight Control 的主题与装饰插画。进度条沿用 `a283063` 的 Player 截图。
 
-![Flight Control 首页，展示主题按钮、轨道遥测面板和 Motion 切换入口](docs/images/ggui-flight-control.png)
+![Flight Control 首页，右侧遥测面板展示轨道测绘卫星](docs/images/ggui-flight-control.png)
 
-![确认对话框，展示主题边框、Send 和 Hold 按钮及金色键盘焦点](docs/images/ggui-confirmation.png)
+![飞行日志，右侧信号历史面板展示遥测波形](docs/images/ggui-flight-log.png)
+
+![装备窗口，展示测绘装备箱和 Close 按钮](docs/images/ggui-equipment-window.png)
+
+![确认弹窗，展示通信信标插画与 Send 和 Hold 按钮](docs/images/ggui-confirmation.png)
 
 ![加载界面，展示九宫格进度条的轨道和填充](docs/images/ggui-loading-progress.png)
 
