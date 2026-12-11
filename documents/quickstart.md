@@ -2,7 +2,7 @@
 
 本文接入 **NGUI + `UISystem`**。如果使用 Canvas，可按 [UGUI + UISystem](../docs/ui-layer-management.md#ugui-体验与接入) 运行 UGUI 场景；已有 Canvas 和层级的独立宿主可使用 [Hosted UIHost](../Packaging/README-hosted.md)。
 > 本文档带领你从零开始，把 GGUI 接入自己的 Unity 工程，并跑起第一个页面 / 窗口 / 对话框。
-> 引擎版本：Unity 6000.3.13f1。
+> 引擎版本：Unity 6000.7.0f1。
 
 ---
 

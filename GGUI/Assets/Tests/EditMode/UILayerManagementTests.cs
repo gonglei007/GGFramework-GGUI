@@ -24,8 +24,8 @@ namespace GGUI.Tests.EditMode
         bool initialized;
         int previousHandledFrame;
 
-        static Type RuntimeType(string name) => AppDomain.CurrentDomain.GetAssemblies()
-            .Select(assembly => assembly.GetType("GGFramework.GGUI." + name)).First(type => type != null);
+        static Type RuntimeType(string name) =>
+            Type.GetType("GGFramework.GGUI." + name + ", Assembly-CSharp", throwOnError: true);
 
         static object Call(object target, string name, params object[] args)
         {
