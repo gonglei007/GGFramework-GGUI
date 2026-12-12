@@ -28,7 +28,7 @@ public sealed class UguiDemoDialog : UIDialog
         var group = GetComponent<CanvasGroup>();
         for (float elapsed = 0; elapsed < Duration; elapsed += Time.unscaledDeltaTime)
         {
-            float progress = Mathf.SmoothStep(0, 1, elapsed / Duration);
+            float progress = UguiDemoEasing.SmoothProgress(elapsed, Duration);
             group.alpha = Mathf.Lerp(.15f, 1, progress);
             animatedContent.localScale = Vector3.one * Mathf.Lerp(.9f, 1, progress);
             yield return null;

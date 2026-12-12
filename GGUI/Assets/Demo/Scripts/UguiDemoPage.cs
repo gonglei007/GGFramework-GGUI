@@ -79,7 +79,7 @@ public sealed class UguiDemoPage : UIPage
         float elapsed = 0;
         while (elapsed < Duration)
         {
-            float progress = Mathf.SmoothStep(0, 1, elapsed / Duration);
+            float progress = UguiDemoEasing.SmoothProgress(elapsed, Duration);
             float visibility = entering ? progress : 1 - progress;
             group.alpha = visibility;
             rect.anchoredPosition = new Vector2(distance * (1 - visibility), 0);
