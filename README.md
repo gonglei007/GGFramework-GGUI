@@ -56,6 +56,12 @@ flowchart TD
 
 ![加载界面，展示九宫格进度条的轨道和填充](docs/images/ggui-loading-progress.png)
 
+以下短录屏来自 Unity `6000.7.0f1` 的 Windows x64 Player，使用 GGUI `main` 上缓动改动的源码 `9991382`。[动效验收](docs/ui-layer-management.md#回归验证)
+
+![页面在滑动和淡入淡出模式下进入与退出](docs/images/ggui-page-transitions.gif)
+
+![确认弹窗入场时淡入并缩放至正常大小](docs/images/ggui-dialog-entrance.gif)
+
 ## 简介
 
 GGUI 是一个面向游戏客户端的 UI 框架。它把控件能力抽象为 **UI 接口层**（`Abstraction/`：`IUIImplementation` / `IUIButton` / `IUIText` / `IUITweener` / `IUIProgressBar` / `IUILayoutGroup`），底层实现可插拔——当前**默认提供 NGUI 实现**（`Implementation/NGUI/`），并预置 **UGUI/TMP 实现**（`Implementation/UGUI/`），并以 `Hosting/UIHost` 托管已有层级中的窗口。它提供分层的 UI 管理、栈式页面导航、通用窗口/对话框/加载组件，以及丰富的控件扩展库，帮助团队快速、稳定地搭建游戏界面层，并可与 GGResource（资源）、GGNetwork（网络）等 GG 框架模块组合使用。
