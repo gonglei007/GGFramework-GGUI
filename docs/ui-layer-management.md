@@ -112,3 +112,12 @@ Demo 使用 Unity 的旧输入管理器。仅使用新 Input System 的项目可
 在空场景中运行 Test Runner 的 EditMode 测试。`UguiDemoTests` 会进入 Play Mode，
 运行实际 Demo 场景并验证三层导航、三种过渡、对话框焦点和按钮布局、Canvas 越层、进度及等待遮罩。
 这些用例不加载 AssetBundle 或访问网络。
+
+### 2026-12-12 · Sample 缓动提炼
+
+GGUI `main` 的缓动提交 [`9991382`](https://github.com/gonglei007/GGFramework-GGUI/commit/99913824f695a1759948b2f023a28afedfe38bb6) 在一次性 Windows runner 上使用 Unity `6000.7.0f1` 完成实际 Unity 作业，**31 / 31 项通过**。其中 `UguiDemoTests.DemoSceneRunsTheFrameworkFlowInPlayMode` 从 Edit Mode 测试入口进入 Play Mode，并运行实际 Sample 场景。[GitHub Actions 运行与验收产物](https://github.com/gonglei007/GGFramework-GGUI/actions/runs/48955297301) · [Unity 作业](https://github.com/gonglei007/GGFramework-GGUI/actions/runs/48955297301/job/150571849374)
+
+| 验证项 | 结果 |
+| --- | --- |
+| 页面切换 | 滑动模式验证入场位移、旧页退场期间仍可见但关闭输入、所属窗口和弹窗随切页关闭。淡入淡出模式验证无位移且入场透明度低于 1。即时模式验证切页后立即恢复交互和焦点。三层页面可逐级返回。 |
+| 弹窗入场 | 打开时透明度和内容缩放均小于 1，遮罩可拦截输入。重新打开时入场重播，结束后透明度和缩放均恢复为 1。 |
