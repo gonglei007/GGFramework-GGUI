@@ -6,6 +6,7 @@ using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.TestTools;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
@@ -196,6 +197,54 @@ namespace GGUI.Tests.EditMode
             Assert.That(page.GetComponent<UIPanel>().depth, Is.LessThan(dialog.GetComponent<UIPanel>().depth));
             Assert.That(NGUITools.CalculateRaycastDepth(pageWidget), Is.LessThan(NGUITools.CalculateRaycastDepth(dialogWidget)));
             Assert.That(lower.depth, Is.EqualTo(15000)); Assert.That(upper.depth, Is.EqualTo(-15000));
+        }
+
+        static Delegate RecordDialogOptions(out IList options)
+        {
+            Type option = RuntimeType("UIDialog").GetNestedType("Option");
+            options = (IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(option));
+            return Delegate.CreateDelegate(typeof(Action<>).MakeGenericType(option), options, "Add");
+        }
+
+        [Test]
+        public void MissingDialogCancelsEvenWhenOnlyYesWasRequested()
+        {
+            var callback = RecordDialogOptions(out var options);
+            LogAssert.Expect(LogType.Error, "Cannot show a dialog before it has been created.");
+            Assert.That(Call(system, "PopDialog", "Confirm", "Continue?", 1, callback), Is.Null);
+            Assert.That(options, Has.Count.EqualTo(1));
+            Assert.That(options[0].ToString(), Is.EqualTo("Cancel"));
+        }
+
+        [Test]
+        public void FailedDialogLayoutCancelsOnceAndNextDialogStillAcceptsInput()
+        {
+            var dialog = View("UIDialog", "dialog", "Dialog");
+            system.GetType().GetField("mDialog", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(system, dialog);
+            var type = dialog.GetType();
+            var layout = type.GetField("buttonGrid", BindingFlags.Instance | BindingFlags.NonPublic);
+            var buttons = Root("Destroyed layout");
+            layout.SetValue(dialog, Activator.CreateInstance(RuntimeType("UGUI.UGUILayoutGroup"), new object[] { buttons }));
+            type.GetField("controlsBound", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(dialog, true);
+            Object.DestroyImmediate(buttons);
+            var callback = RecordDialogOptions(out var options);
+            LogAssert.Expect(LogType.Error, new System.Text.RegularExpressions.Regex("Failed to show dialog"));
+            Assert.That(Call(system, "PopDialog", "Confirm", "Continue?", 1, callback), Is.Null);
+            Assert.That(options, Has.Count.EqualTo(1));
+            Assert.That(options[0].ToString(), Is.EqualTo("Cancel"));
+            Assert.That(type.GetField("onCallback").GetValue(dialog), Is.Null);
+            Assert.That(Visible(dialog), Is.False);
+
+            layout.SetValue(dialog, null);
+            var next = RecordDialogOptions(out var nextOptions);
+            Assert.That(Call(system, "PopDialog", "Retry", "Continue?", 1, next), Is.SameAs(dialog));
+            var complete = type.GetMethod("Complete", BindingFlags.Instance | BindingFlags.NonPublic);
+            var yes = Enum.Parse(type.GetNestedType("Option"), "Yes");
+            complete.Invoke(dialog, new[] { yes });
+            complete.Invoke(dialog, new[] { yes });
+            Assert.That(nextOptions, Has.Count.EqualTo(1));
+            Assert.That(nextOptions[0], Is.EqualTo(yes));
+            Assert.That(options, Has.Count.EqualTo(1));
         }
 
         [Test]

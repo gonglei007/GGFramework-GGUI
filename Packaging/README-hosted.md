@@ -79,6 +79,11 @@ Use `PresentPage` and `DismissPage` for navigation. The UISystem instance owns
 the injected implementation after initialization. The application supplies
 prefabs and any optional loading effects.
 
+If the dialog is missing or presentation throws, `PopDialog` logs the error,
+returns `null` and reports `UIDialog.Option.Cancel` once, even for a Yes-only
+prompt. Check the returned view before customizing it. Only proceed with the
+confirmed action on an explicit `UIDialog.Option.Yes`.
+
 The full GGUI project provides NGUI, Lua integration and the legacy resource
 loader. Package-based pages can use a host loader and register ready prefabs.
 

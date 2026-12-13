@@ -99,6 +99,8 @@ Overlay 根 Canvas、相机深度、Sorting Layer、`sortingOrder`，再以渲�
 没有开启 `overrideSorting` 的子 Canvas 继承上级有效排序。禁用的模态不会继续获得键盘输入。
 同一排序下调整 sibling 顺序会同步影响键盘归属。
 UGUI 对话框会注册模态焦点，Escape 会返回 `UIDialog.Option.Cancel`。
+
+在 `main` 的 NGUI 和 UGUI 实现中，`PopDialog` 遇到弹窗未创建或同步显示异常时会记录错误、返回 `null`，并向调用方回调一次 `UIDialog.Option.Cancel`。即使只配置了确认按钮，显示失败也会取消操作。只有收到用户明确选择的 `Yes` 才应继续执行确认操作。调用 `SetButtonText` 前先检查返回的弹窗实例。已发布的 `ugui-v0.1.0-preview.4` 不含此修复。
 Demo 使用 Unity 的旧输入管理器。仅使用新 Input System 的项目可将输入动作接到
 `ModalFocusScope.Handle`，并在场景中配置相应的 EventSystem 输入模块。
 

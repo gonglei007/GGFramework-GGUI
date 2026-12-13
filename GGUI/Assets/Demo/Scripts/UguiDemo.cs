@@ -260,14 +260,14 @@ public sealed class UguiDemo : MonoBehaviour
         var dialog = ui.PopDialog("Send survey beacon?", "Tab moves focus. Shift+Tab moves back. Escape cancels the request.",
             (int)(UIDialog.Option.Yes | UIDialog.Option.No | UIDialog.Option.Cancel),
             option => status.text = "Dialog result: " + option);
-        dialog.SetButtonText("Send", "Hold");
+        if (dialog) dialog.SetButtonText("Send", "Hold");
     }
 
     private void OpenInfoDialog()
     {
         var dialog = ui.PopDialog("Telemetry ready", "This notice uses one confirmation button.",
             (int)UIDialog.Option.Yes, option => status.text = "Notice result: " + option);
-        dialog.SetButtonText("Got it", "");
+        if (dialog) dialog.SetButtonText("Got it", "");
     }
 
     private IEnumerator ShowLoading()

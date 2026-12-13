@@ -910,26 +910,44 @@ namespace GGFramework.GGUI
 
         public UIDialog PopDialog(string title, string message, int options = (int)UIDialog.Option.Yes, Action<UIDialog.Option> onCallback = null)
         {
-            Debug.Assert(this.mDialog != null);
+            var dialog = mDialog;
+            if (!dialog)
+            {
+                Debug.LogError("Cannot show a dialog before it has been created.");
+                onCallback?.Invoke(UIDialog.Option.Cancel);
+                return null;
+            }
+
+            bool completed = false;
+            void CompleteOnce(UIDialog.Option option)
+            {
+                if (completed) return;
+                completed = true;
+                onCallback?.Invoke(option);
+            }
+
             try
             {
-                // 给此对话框设置当前页面为父级页面。
-                if (this.mDialog.IsShowing())
-                {
-                    this.mDialog.Hide();
-                }
-                this.mDialog.Show(title, message, options, onCallback);
-                mDialog.Parent = this.GetCurrentPage();
+                if (dialog.IsShowing()) dialog.Hide();
+                dialog.Parent = GetCurrentPage();
+                dialog.Show(title, message, options, CompleteOnce);
+                return dialog;
             }
             catch (Exception e)
             {
-                Debug.LogError(e);
-                if (onCallback != null)
+                // A synchronous completion may already have opened another dialog.
+                if (completed) throw;
+                if (dialog)
                 {
-                    onCallback(UIDialog.Option.Yes);
+                    dialog.onCallback = null;
+                    dialog.Parent = null;
+                    // Skip the transition that may have thrown while showing or hiding.
+                    dialog.gameObject.SetActive(false);
                 }
+                Debug.LogError("Failed to show dialog: " + e);
+                CompleteOnce(UIDialog.Option.Cancel);
+                return null;
             }
-            return mDialog;
         }
 
         //public UIDialog PopDialogX(string title, string message, int options = (int)UIDialog.Option.Yes, LuaFunction onLuaCallback = null)
