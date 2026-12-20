@@ -1,8 +1,10 @@
-# GGUI (内测版)
+# GGUI
 
 Unity 游戏客户端 UI 框架，提供可插拔控件接口、分层管理、栈式页面导航以及窗口、对话框、加载和等待组件，默认使用 NGUI。
 
-[![Unity 6000.7.0f1](https://img.shields.io/badge/Unity-6000.7.0f1-222222?logo=unity)](https://github.com/gonglei007/GGFramework-GGUI/blob/main/GGUI/ProjectSettings/ProjectVersion.txt) [![Core dependency v0.1.1](https://img.shields.io/badge/Core_dependency-v0.1.1-2563eb)](https://github.com/gonglei007/GGFramework-Core/tree/v0.1.1) [![Branch main](https://img.shields.io/badge/Branch-main-64748b)](https://github.com/gonglei007/GGFramework-GGUI/tree/main)
+[![Unity 工程 6000.7.0f1](https://img.shields.io/badge/Unity_project-6000.7.0f1-222222?logo=unity)](https://github.com/gonglei007/GGFramework-GGUI/blob/main/GGUI/ProjectSettings/ProjectVersion.txt) [![UGUI / TMP v0.1.0-preview.4](https://img.shields.io/badge/UGUI%20TMP-v0.1.0--preview.4-2563eb)](https://github.com/gonglei007/GGFramework-GGUI/tree/ugui-v0.1.0-preview.4)
+
+**[发布状态](https://github.com/gonglei007/GGFramework-Docs/blob/main/roadmap/package-status.md#ggui)**　UGUI/TMP 已提供公开预览，`1.0.0` 候选待复验与放行。NGUI 随完整工程维护。
 
 ## 项目导航
 
