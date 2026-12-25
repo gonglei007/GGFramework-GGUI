@@ -11,7 +11,7 @@ focus and restores the previous selection.
 In Unity 6000.3, select **Install package from git URL** and enter:
 
 ```text
-https://github.com/gonglei007/GGFramework-GGUI.git?path=/UGUI#ugui-v0.1.0-preview.4
+https://github.com/gonglei007/GGFramework-GGUI.git?path=/UGUI#ugui-v0.1.0-preview.5
 ```
 
 If your code uses an assembly definition, reference `GGFramework.GGUI.Runtime`.

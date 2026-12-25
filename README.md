@@ -2,7 +2,7 @@
 
 Unity 游戏客户端 UI 框架，提供可插拔控件接口、分层管理、栈式页面导航以及窗口、对话框、加载和等待组件，默认使用 NGUI。
 
-[![Unity 工程 6000.7.0f1](https://img.shields.io/badge/Unity_project-6000.7.0f1-222222?logo=unity)](https://github.com/gonglei007/GGFramework-GGUI/blob/main/GGUI/ProjectSettings/ProjectVersion.txt) [![UGUI / TMP v0.1.0-preview.4](https://img.shields.io/badge/UGUI%20TMP-v0.1.0--preview.4-2563eb)](https://github.com/gonglei007/GGFramework-GGUI/tree/ugui-v0.1.0-preview.4)
+[![Unity 工程 6000.7.0f1](https://img.shields.io/badge/Unity_project-6000.7.0f1-222222?logo=unity)](https://github.com/gonglei007/GGFramework-GGUI/blob/main/GGUI/ProjectSettings/ProjectVersion.txt) [![UGUI / TMP v0.1.0-preview.5](https://img.shields.io/badge/UGUI%20TMP-v0.1.0--preview.5-2563eb)](https://github.com/gonglei007/GGFramework-GGUI/tree/ugui-v0.1.0-preview.5)
 
 **[发布状态](https://github.com/gonglei007/GGFramework-Docs/blob/main/roadmap/package-status.md#ggui)**　UGUI/TMP 已提供公开预览，`1.0.0` 候选待复验与放行。NGUI 随完整工程维护。
 
@@ -14,7 +14,7 @@ Unity 游戏客户端 UI 框架，提供可插拔控件接口、分层管理、�
 
 ## 模块关系
 
-本工程通过 UPM 固定使用 **Core v0.1.1**，`Dependency` 中包含资源实现副本。独立 **GGUI UGUI 0.1.0-preview.4** 包提供 UGUI/TMP 控件、窗口托管、页面栈和 Canvas 分层。现有 NGUI 与资源加载由完整工程提供。[UGUI 包安装与快速开始](Packaging/README-hosted.md)
+本工程通过 UPM 固定使用 **Core v0.1.1**，`Dependency` 中包含资源实现副本。独立 **GGUI UGUI 0.1.0-preview.5** 包提供 UGUI/TMP 控件、窗口托管、页面栈和 Canvas 分层。现有 NGUI 与资源加载由完整工程提供。[UGUI 包安装与快速开始](Packaging/README-hosted.md)
 
 完整依赖图、工程锁定版本和源码副本边界由[架构文档中心](https://github.com/gonglei007/GGFramework-Docs#模块关系)统一维护。 [框架迭代计划与当前任务](https://github.com/gonglei007/GGFramework-Docs/blob/main/roadmap/project-milestone-backlog.md)
 
@@ -291,4 +291,4 @@ classDiagram
 
 **Flight Control UI 主题**提供面板、弹窗、按钮的普通／高亮／按下／禁用状态、进度条轨道和填充，以及关闭图标。边框与底板使用九宫格切片。复用时可在 Unity 的 Sprite Editor 查看 Border，将对应 Sprite 赋给 UGUI Image 并设置为 **Sliced**；按钮状态在 Button 的 **Sprite Swap** 中配置。 [UI 主题图集](GGUI/Assets/Demo/Art/FlightControlThemeAtlas.png)
 
-[托管包说明](Packaging/README-hosted.md)描述窗口租约、当前实例、关闭与重入、焦点、控件适配及明确未导出的旧接口。`Packaging/export-hosted.mjs <新输出目录>` 从规范源码导出固定 tarball 和逐文件来源清单，不复制另一份维护正文。预览版 `ugui-v0.1.0-preview.4` 已提供 Git 安装入口。Demo 固定使用同一发布提交 `e9fd344`，主大厅与独立场景均使用包内页面栈。可按 [Demo UGUI 指南](https://github.com/gonglei007/GGFramework-Demo/blob/main/documents/ugui-showcase.md)体验页面导航、页面所属窗口自动关闭、模态框及加载和等待叠层。切页后的异步回调隔离见[代次令牌示例](https://github.com/gonglei007/GGFramework-Demo/blob/main/documents/page-generation-showcase.md)。
+[托管包说明](Packaging/README-hosted.md)描述窗口租约、当前实例、关闭与重入、焦点、控件适配及明确未导出的旧接口。`Packaging/export-hosted.mjs <新输出目录>` 从规范源码导出固定 tarball 和逐文件来源清单，不复制另一份维护正文。预览版 `ugui-v0.1.0-preview.5` 已提供 Git 安装入口。弹窗展示失败时按取消处理，回调只完成一次。Demo 的主大厅与独立场景均使用包内页面栈。可按 [Demo UGUI 指南](https://github.com/gonglei007/GGFramework-Demo/blob/main/documents/ugui-showcase.md)体验页面导航、页面所属窗口自动关闭、模态框及加载和等待叠层。切页后的异步回调隔离见[代次令牌示例](https://github.com/gonglei007/GGFramework-Demo/blob/main/documents/page-generation-showcase.md)。
