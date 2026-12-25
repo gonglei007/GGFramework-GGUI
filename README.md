@@ -14,7 +14,7 @@ Unity 游戏客户端 UI 框架，提供可插拔控件接口、分层管理、�
 
 ## 模块关系
 
-本工程通过 UPM 固定使用 **Core v0.1.1**，`Dependency` 中包含资源实现副本。独立 **GGUI UGUI 0.1.0-preview.5** 包提供 UGUI/TMP 控件、窗口托管、页面栈和 Canvas 分层。现有 NGUI 与资源加载由完整工程提供。[UGUI 包安装与快速开始](Packaging/README-hosted.md)
+本工程通过 UPM 固定使用 **Core v0.4.0-preview.3**，`Dependency` 中包含资源实现副本。独立 **GGUI UGUI 0.1.0-preview.5** 包不依赖 Core，提供 UGUI/TMP 控件、窗口托管、页面栈和 Canvas 分层。现有 NGUI 与资源加载由完整工程提供。[UGUI 包安装与快速开始](Packaging/README-hosted.md)
 
 完整依赖图、工程锁定版本和源码副本边界由[架构文档中心](https://github.com/gonglei007/GGFramework-Docs#模块关系)统一维护。 [框架迭代计划与当前任务](https://github.com/gonglei007/GGFramework-Docs/blob/main/roadmap/project-milestone-backlog.md)
 
@@ -243,7 +243,7 @@ classDiagram
 
 ## 依赖
 
-* **GGFramework.Core** — `Singleton` / `CoroutineUtil` 等基础类的单一源，经 UPM git URL 引用（`#v0.1.1`）；UI 与资源诊断使用 Unity 日志
+* **GGFramework.Core** — `Singleton` / `CoroutineUtil` 等基础类的单一源，经 UPM git URL 引用（`#v0.4.0-preview.3`）；UI 与资源诊断使用 Unity 日志
 * **NGUI** — 默认 UI 底层实现依赖的控件系统（位于 `Assets/LocalPackages`）；经 `Abstraction/` 接口层解耦，可替换为 UGUI 等实现
 * **Loxodon Framework** — AssetBundle 资源加载底层（位于 `Assets/LocalPackages`）
 * **SimpleJson** — 轻量 JSON 序列化辅助
