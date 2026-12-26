@@ -7,6 +7,8 @@ namespace GGFramework.GGUI
 {
     /// <summary>Instance-owned GGUI host for existing scene UI. Does not recreate canvases, move
     /// layers or load prefabs. The host owns mounted windows and their replacement/teardown.</summary>
+    // Hosts may also be initialized by editor tooling. Receive teardown there as well.
+    [ExecuteAlways]
     public sealed class UIHost : MonoBehaviour
     {
         public sealed class Lease : IDisposable

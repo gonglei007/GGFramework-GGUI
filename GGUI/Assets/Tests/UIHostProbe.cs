@@ -60,7 +60,9 @@ public sealed class UIHostProbe : UGUIImplementation, IUIImplementation, IDispos
             if (host.Implementation != retry) return false;
             UnityEngine.Object.DestroyImmediate(host);
             button.onClick.Invoke();
-            return retry.Disposals == 1 && retry.Clicks == 0 && probe.Disposals == 1 && other.Clicks == 2;
+            if (retry.Disposals != 1 || retry.Clicks != 0 || probe.Disposals != 1 || other.Clicks != 2)
+                throw new Exception($"disposals={retry.Disposals}, clicks={retry.Clicks}, prior={probe.Disposals}, sibling={other.Clicks}");
+            return true;
         }
         finally
         {
