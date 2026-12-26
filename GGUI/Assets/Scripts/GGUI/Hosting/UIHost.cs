@@ -24,16 +24,36 @@ namespace GGFramework.GGUI
         public int PresentedCount { get; private set; }
         public int ClosedCount { get; private set; }
         public int ActiveCount => current.Values.Count(x=>x.View && x.View.gameObject.activeInHierarchy);
-        bool ownsImplementation, disposing, closingAll;
+        bool ownsImplementation, disposing, closingAll, initializing;
         public void Initialize(IUIImplementation implementation, bool owns = false)
         {
             if (implementation == null) throw new ArgumentNullException(nameof(implementation));
-            if (Implementation != null) throw new InvalidOperationException("UI host is already initialized.");
-            Implementation=implementation;ownsImplementation=owns;
-            implementation.Init(gameObject,null);
+            if (!this || disposing) throw new ObjectDisposedException(nameof(UIHost));
+            if (Implementation != null || initializing)
+                throw new InvalidOperationException("UI host is already initialized or initializing.");
+
+            initializing = true;
+            try
+            {
+                implementation.Init(gameObject, null);
+                if (!this || disposing) throw new ObjectDisposedException(nameof(UIHost));
+                ownsImplementation = owns;
+                Implementation = implementation;
+            }
+            catch (Exception initError)
+            {
+                if (owns && implementation is IDisposable owned)
+                {
+                    try { owned.Dispose(); }
+                    catch (Exception cleanupError) { throw new AggregateException(initError, cleanupError); }
+                }
+                throw;
+            }
+            finally { initializing = false; }
         }
         public void RegisterLayer(string id, Transform layer)
         {
+            if (!this || disposing || initializing) throw new InvalidOperationException("UI host is unavailable.");
             if (string.IsNullOrEmpty(id)) throw new ArgumentException("Layer id required.",nameof(id));
             if (!layer || !layer.IsChildOf(transform)) throw new ArgumentException("Layer must belong to this UI host.",nameof(layer));
             if(layers.TryGetValue(id,out var old) && old!=layer)throw new InvalidOperationException("Layer already registered: "+id);
@@ -98,7 +118,14 @@ namespace GGFramework.GGUI
         {
             disposing=true;
             try{CloseAll();}
-            finally{if(ownsImplementation)(Implementation as IDisposable)?.Dispose();}
+            finally
+            {
+                var owned = ownsImplementation ? Implementation as IDisposable : null;
+                Implementation = null;
+                ownsImplementation = false;
+                layers.Clear();
+                owned?.Dispose();
+            }
         }
     }
 }

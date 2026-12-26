@@ -101,3 +101,7 @@ that retain serialized GUIDs may derive from ModalFocusScope.
 Published tags point to an export committed under `UGUI/`. The parent of the
 tagged commit identifies the canonical source. When testing a local archive,
 keep the source receipt and archive hash with the build.
+
+### preview.6 初始化所有权
+
+UIHost.Initialize 接受调用后才接管 owns=true 的实现。Init 返回且宿主仍存活时发布 Implementation。失败时释放该次接管的 IDisposable，宿主仍存活时可使用新实现重试。借用实现由调用方负责回收，包括 Init 产生的外部监听。空参数、重复或重入调用在接管前拒绝。Init 期间不可注册层或挂载窗口，销毁宿主不会重复释放。

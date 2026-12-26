@@ -1,6 +1,6 @@
 {
   "name": "com.gonglei.ggframework.ggui.ugui",
-  "version": "0.1.0-preview.5",
+  "version": "0.1.0-preview.6",
   "displayName": "GGFramework GGUI UGUI",
   "description": "GGUI UGUI/TMP controls, page and window layers, modal focus and overlays.",
   "unity": "6000.3",

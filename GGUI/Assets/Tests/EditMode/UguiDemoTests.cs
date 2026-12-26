@@ -260,6 +260,16 @@ namespace GGUI.Tests.EditMode
             finally { Object.DestroyImmediate(root); }
         }
 
+        [TestCase(true, true)]
+        [TestCase(true, false)]
+        [TestCase(false, true)]
+        [TestCase(false, false)]
+        public void InitializationFailureIsLocalAndUnwindsOwnership(bool owned, bool destroy)
+        {
+            var probe = System.Type.GetType("UIHostProbe, Assembly-CSharp", true);
+            Assert.IsTrue((bool)probe.GetMethod("Run").Invoke(null, new object[] {owned, destroy}));
+        }
+
         private static System.Type RuntimeType(string name) =>
             System.Type.GetType("GGFramework.GGUI.UGUI." + name + ", Assembly-CSharp", true);
     }
