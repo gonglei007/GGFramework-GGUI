@@ -11,7 +11,7 @@ focus and restores the previous selection.
 In Unity 6000.3, select **Install package from git URL** and enter:
 
 ```text
-https://github.com/gonglei007/GGFramework-GGUI.git?path=/UGUI#ugui-v0.1.0-preview.5
+https://github.com/gonglei007/GGFramework-GGUI.git?path=/UGUI#ugui-v0.1.0-preview.6
 ```
 
 If your code uses an assembly definition, reference `GGFramework.GGUI.Runtime`.
@@ -105,3 +105,13 @@ keep the source receipt and archive hash with the build.
 ### preview.6 初始化所有权
 
 UIHost.Initialize 接受调用后才接管 owns=true 的实现。Init 返回且宿主仍存活时发布 Implementation。失败时释放该次接管的 IDisposable，宿主仍存活时可使用新实现重试。借用实现由调用方负责回收，包括 Init 产生的外部监听。空参数、重复或重入调用在接管前拒绝。Init 期间不可注册层或挂载窗口，销毁宿主不会重复释放。
+
+## Prefab migration and rollback
+
+Keep the original component scripts and references when opening preview.4 Prefabs.
+Replace `UIImplementationResolver.LegacyDefault` with an explicit parent UIHost.
+Test each window lease and dialog focus restoration before switching builds.
+Back up the scene, Prefabs, manifest and lock together and restore the matching
+host code on rollback. Provide your own TMP fonts and Prefabs. Unity supplies
+UGUI, TMP and Animation separately. This archive excludes the legacy project,
+NGUI and Lua. Release licensing and supported platforms await confirmation.

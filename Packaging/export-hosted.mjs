@@ -9,7 +9,10 @@ if(!process.argv[2])throw new Error('Pass a fresh export directory.');
 await fs.mkdir(output);
 const staging=path.join(output,'package');await fs.mkdir(staging);
 const sourceRoot='GGUI/Assets/Scripts/GGUI';
-const map=[['Packaging/README-hosted.md','README.md'],['Packaging/hosted-package.json','package.json'],['Packaging/GGFramework.GGUI.Runtime.asmdef','Runtime/GGFramework.GGUI.Runtime.asmdef']];
+const map=[
+  ['Packaging/CHANGELOG-hosted.md','CHANGELOG.md'],
+  ['Packaging/CHANGELOG-hosted.md.meta','CHANGELOG.md.meta'],
+  ['Packaging/README-hosted.md','README.md'],['Packaging/hosted-package.json','package.json'],['Packaging/GGFramework.GGUI.Runtime.asmdef','Runtime/GGFramework.GGUI.Runtime.asmdef']];
 async function collect(relative,destination){
  for(const entry of await fs.readdir(path.join(root,relative),{withFileTypes:true})){
   if(entry.isSymbolicLink())throw new Error('Unexpected source link');
